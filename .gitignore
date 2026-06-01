@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Bazy danych
+*.db
+*.sqlite
+*.sqlite3
+
+# Środowisko
+.env
+.venv
+venv/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Dashboard web (React clone — nie nasz kod)
+dashboard-web/
+
+# Pliki tymczasowe
+*.tmp
+*.bak

@@ -1,0 +1,111 @@
+# KK1 Core v2.0 — Configuration
+# ==============================
+# Central configuration for all modules.
+# Override: set KK1_CONFIG_PATH env var to use custom config.
+
+system:
+  name: "Karol-Core"
+  version: "2.0.0"
+  codename: "Phoenix"
+  db_dir: "~/.kk1-core-v2"
+  log_level: "INFO"
+  max_sessions: 10000
+
+fuko_flow:
+  # Scoring weights (must sum to 1.0)
+  weights:
+    urgency: 0.30
+    complexity: 0.25
+    emotional_load: 0.20
+    confidence: 0.15
+    historical_accuracy: 0.10
+  
+  # Thresholds
+  thresholds:
+    high_urgency: 7.5
+    high_complexity: 7.0
+    high_emotional: 6.0
+    min_confidence: 0.3
+  
+  # Antyhalucynator
+  antyhalucynator:
+    max_output_length: 10000
+    forbidden_patterns:
+      - "jestem pewien, ze"
+      - "zawsze dziala"
+      - "nigdy nie zawodzi"
+      - "100% skutecznosc"
+      - "gwarantowany wynik"
+    sanity_checks_enabled: true
+    belief_cross_check: true
+
+belief_memory:
+  decay_rate: 0.02  # 2% per day
+  consolidation_threshold: 3  # accesses to boost confidence
+  max_retrieval_results: 10
+  min_confidence_retrieval: 0.3
+  similarity_threshold: 0.70  # for deduplication
+  auto_export_interval: 3600  # seconds (0 = disabled)
+
+agent_orchestrator:
+  heartbeat_interval: 30  # seconds
+  max_consecutive_errors: 5
+  task_timeout: 300  # seconds
+  retry_policy:
+    max_retries: 3
+    backoff_base: 2  # exponential backoff
+  
+  # Pre-loaded agents
+  default_agents:
+    enabled: true
+    layers:
+      - name: "poznawcza"
+        count: 8
+      - name: "systemowa"
+        count: 10
+      - name: "wykonawcza"
+        count: 12
+      - name: "emocjonalna"
+        count: 7
+      - name: "strategiczna"
+        count: 10
+
+  fuko_auth:
+    root_agents: ["@ceo", "@system-admin"]
+    rewizyjny_agents: ["@audytor", "@reviewer"]
+    tymczasowy_ttl: 3600  # seconds
+
+dashboard:
+  max_decision_stream: 100
+  health_check_interval: 60
+  alert_thresholds:
+    cpu_percent: 85
+    memory_percent: 90
+    disk_percent: 90
+    error_rate: 0.1  # 10%
+
+auto_improvement:
+  enabled: true
+  cycle_interval: 86400  # daily
+  guard_rails:
+    max_weight_change: 0.20  # 20%
+    min_sample_size: 10
+    rollback_on_regression: true
+    regression_threshold: 0.05  # 5% accuracy drop triggers rollback
+  metrics:
+    - accuracy
+    - latency
+    - consistency
+    - decision_quality_score
+
+karol_code:
+  # Personal decision-making identity
+  criteria:
+    - dzwignia
+    - monopol_wiedzy
+    - compound_effect
+    - ekosystem
+    - dane
+    - aktywa
+  decision_style: "agresywny_ale_zasadniczy"
+  risk_tolerance: "wysoka_z_mitygacja"

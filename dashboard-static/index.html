@@ -1,0 +1,1782 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KK1 Core v2.0 — Dashboard</title>
+<style>
+/* ================================================
+   KK1 Core v2.0 — Dashboard Styles
+   Ciemny motyw, custom properties, responsywność
+   ================================================ */
+
+/* --- Reset i podstawy --- */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #0F172A; --card: #1E293B; --card-hover: #263449;
+  --text: #F1F5F9; --text-dim: #94A3B8; --text-muted: #64748B;
+  --border: #334155; --border-light: #475569;
+  --w0: #3B82F6; --w1: #8B5CF6; --w2: #10B981; --w3: #F59E0B;
+  --w4: #EF4444; --w5: #06B6D4; --w6: #EC4899;
+  --accent: #6366F1; --success: #10B981; --warning: #F59E0B; --danger: #EF4444;
+  --info: #3B82F6; --purple: #8B5CF6; --pink: #EC4899; --cyan: #06B6D4;
+  --sidebar-w: 240px; --topbar-h: 56px; --radius: 12px; --radius-sm: 8px;
+  --shadow: 0 4px 20px rgba(0,0,0,0.35); --shadow-lg: 0 8px 32px rgba(0,0,0,0.45);
+  --transition: all 0.25s cubic-bezier(0.4,0,0.2,1);
+}
+
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg); color: var(--text);
+  min-height: 100vh; overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* --- Layout główny --- */
+.app {
+  display: grid;
+  grid-template-columns: var(--sidebar-w) 1fr;
+  grid-template-rows: var(--topbar-h) 1fr;
+  grid-template-areas:
+    "sidebar topbar"
+    "sidebar main";
+  height: 100vh; width: 100vw;
+  background: var(--bg);
+  transition: grid-template-columns 0.3s ease;
+  overflow: hidden;
+}
+.app.right-expanded {
+  grid-template-columns: var(--sidebar-w) 1fr 280px;
+  grid-template-areas:
+    "sidebar topbar topbar"
+    "sidebar main right";
+}
+
+
+/* --- Sidebar (lewy panel) --- */
+.sidebar {
+  grid-area: sidebar;
+  background: linear-gradient(180deg, #1E293B 0%, #0F172A 100%);
+  border-right: 1px solid var(--border); display: flex; flex-direction: column;
+  transition: var(--transition); overflow: hidden; position: relative;
+}
+.app:not(.sidebar-expanded) .sidebar { width: 56px; }
+.app:not(.sidebar-expanded) .sidebar-logo-text,
+.app:not(.sidebar-expanded) .nav-text,
+.app:not(.sidebar-expanded) .sidebar-footer { display: none; }
+.sidebar-toggle {
+  position: absolute; right: -12px; bottom: 60px;
+  width: 24px; height: 24px; border-radius: 50%;
+  background: var(--card); border: 1px solid var(--border);
+  color: var(--text-dim); cursor: pointer; font-size: 10px;
+  display: flex; align-items: center; justify-content: center;
+  z-index: 100; transition: var(--transition);
+}
+.sidebar-toggle:hover { background: var(--accent); color: #fff; }
+.app:not(.sidebar-expanded) .sidebar-toggle { transform: rotate(180deg); }
+.sidebar.collapsed { transform: translateX(-100%); }
+.sidebar-logo {
+  padding: 20px 24px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 12px;
+}
+.logo-icon {
+  width: 36px; height: 36px; border-radius: 10px;
+  background: linear-gradient(135deg, var(--accent), var(--w1));
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 14px; color: #fff;
+  box-shadow: 0 2px 12px rgba(99,102,241,0.4);
+}
+.logo-text { font-size: 16px; font-weight: 700; letter-spacing: -0.3px; }
+.logo-sub { font-size: 10px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; }
+
+.sidebar-nav { flex: 1; padding: 12px 10px; list-style: none; }
+.sidebar-nav li { margin-bottom: 4px; }
+.sidebar-nav a {
+  display: flex; align-items: center; gap: 12px; padding: 11px 16px;
+  border-radius: var(--radius-sm); color: var(--text-dim); text-decoration: none;
+  font-size: 14px; font-weight: 500; transition: var(--transition);
+  border: 1px solid transparent;
+}
+.sidebar-nav a:hover { background: rgba(99,102,241,0.08); color: var(--text); border-color: rgba(99,102,241,0.15); }
+.sidebar-nav a.active { background: linear-gradient(135deg, rgba(99,102,241,0.15), rgba(139,92,246,0.1)); color: var(--text); border-color: rgba(99,102,241,0.25); }
+.sidebar-nav a.active .nav-icon { color: var(--accent); }
+.nav-icon { font-size: 18px; width: 22px; text-align: center; transition: var(--transition); }
+
+.sidebar-footer { padding: 16px; border-top: 1px solid var(--border); font-size: 11px; color: var(--text-muted); text-align: center; }
+
+/* --- Overlay na mobile --- */
+.sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 99; }
+.sidebar-overlay.show { display: block; }
+
+/* --- Główna przestrzeń --- */
+.main { grid-area: main; display: flex; flex-direction: column; overflow: hidden; min-height: 0; }
+
+/* --- Top Bar --- */
+.topbar {
+  height: var(--topbar-h); background: rgba(30,41,59,0.85); backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border); display: flex; align-items: center;
+  justify-content: space-between; padding: 0 24px; z-index: 50; /* sticky removed - grid area */
+}
+.topbar-left { display: flex; align-items: center; gap: 16px; }
+.menu-toggle {
+  display: none; background: none; border: none; color: var(--text); font-size: 22px;
+  cursor: pointer; padding: 4px; border-radius: 6px; transition: var(--transition);
+}
+.menu-toggle:hover { background: rgba(255,255,255,0.08); }
+.topbar-title { font-size: 18px; font-weight: 700; letter-spacing: -0.3px; }
+
+.topbar-right { display: flex; align-items: center; gap: 20px; }
+.status-pill {
+  display: flex; align-items: center; gap: 6px; padding: 5px 12px;
+  border-radius: 20px; font-size: 12px; font-weight: 600; border: 1px solid;
+}
+.status-pill.online { background: rgba(16,185,129,0.1); color: var(--success); border-color: rgba(16,185,129,0.25); }
+.status-pill.offline { background: rgba(239,68,68,0.1); color: var(--danger); border-color: rgba(239,68,68,0.25); }
+.status-pill.live { background: rgba(99,102,241,0.1); color: var(--accent); border-color: rgba(99,102,241,0.25); }
+.status-pill.ws-offline { background: rgba(100,116,139,0.1); color: var(--text-muted); border-color: rgba(100,116,139,0.2); }
+.pulse-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; position: relative; }
+.pulse-dot::after {
+  content: ''; position: absolute; inset: -3px; border-radius: 50%;
+  border: 2px solid currentColor; animation: pulse-ring 1.5s ease-out infinite;
+}
+@keyframes pulse-ring { 0% { transform: scale(1); opacity: 0.6; } 100% { transform: scale(1.6); opacity: 0; } }
+
+.clock { font-size: 14px; font-weight: 600; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+
+/* --- Content area --- */
+.content { flex: 1; padding: 24px; overflow-y: auto; min-height: 0; }
+
+/* --- Right Panel (Sesje - zwijany jak sidebar) --- */
+#right-panel {
+  grid-area: right;
+  background: var(--card); border-left: 1px solid var(--border);
+  display: none; flex-direction: column; overflow: hidden;
+}
+.app.right-expanded #right-panel { display: flex; }
+.rp-toggle {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 10px 16px; background: var(--card-hover);
+  border-top: 1px solid var(--border); color: var(--text-dim);
+  cursor: pointer; font-size: 12px; font-weight: 600;
+  transition: var(--transition); user-select: none;
+}
+.rp-toggle:hover { background: var(--accent); color: #fff; }
+.rp-toggle-icon { font-size: 10px; transition: transform 0.3s ease; }
+.app.right-expanded #right-panel .rp-toggle-icon { transform: rotate(0deg); }
+.rp-header { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--border); min-height: var(--topbar-h); font-size: 13px; font-weight: 600; }
+.rp-header button { background: var(--card-hover); border: 1px solid var(--border); color: var(--text); width: 28px; height: 28px; border-radius: 6px; cursor: pointer; font-size: 18px; display: flex; align-items: center; justify-content: center; transition: var(--transition); }
+.rp-header button:hover { background: var(--accent); border-color: var(--accent); }
+#sessions-list { flex: 1; overflow-y: auto; padding: 8px; }
+.session-item { padding: 10px 12px; border-radius: var(--radius-sm); cursor: pointer; margin-bottom: 4px; transition: var(--transition); position: relative; border: 1px solid transparent; }
+.session-item:hover { background: var(--card-hover); border-color: var(--border); }
+.session-item.active { background: rgba(99,102,241,0.12); border-color: rgba(99,102,241,0.3); }
+.session-item.active .session-name { color: var(--accent); }
+.session-name { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.session-meta { font-size: 11px; color: var(--text-dim); margin-top: 2px; display: flex; justify-content: space-between; }
+.session-delete { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); opacity: 0; transition: var(--transition); background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 12px; padding: 2px 6px; }
+.session-item:hover .session-delete { opacity: 1; }
+.session-delete:hover { color: var(--danger); }
+.drag-overlay { position: absolute; inset: 0; background: rgba(99,102,241,0.08); border: 3px dashed var(--accent); border-radius: var(--radius); display: none; align-items: center; justify-content: center; z-index: 200; flex-direction: column; gap: 12px; pointer-events: none; }
+.drag-overlay.active { display: flex; }
+.drag-overlay .drag-icon { font-size: 48px; }
+.drag-overlay .drag-text { color: var(--accent); font-size: 16px; font-weight: 600; }
+
+/* --- Panel (sekcja) --- */
+.panel { display: none; animation: fadeIn 0.35s ease; }
+.panel.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+/* --- KPI Cards --- */
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+.kpi-card {
+  background: linear-gradient(145deg, var(--card), var(--card-hover));
+  border: 1px solid var(--border); border-radius: var(--radius); padding: 20px;
+  box-shadow: var(--shadow); transition: var(--transition); position: relative; overflow: hidden;
+}
+.kpi-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, var(--accent), var(--w1)); opacity: 0.7;
+}
+.kpi-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); border-color: var(--border-light); }
+.kpi-label { font-size: 12px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 8px; }
+.kpi-value { font-size: 32px; font-weight: 800; letter-spacing: -1px; line-height: 1; }
+.kpi-sub { font-size: 12px; color: var(--text-muted); margin-top: 6px; }
+.kpi-icon { position: absolute; top: 16px; right: 16px; font-size: 28px; opacity: 0.12; }
+
+/* --- Progress Bar (6D) --- */
+.d6-section { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; margin-bottom: 24px; box-shadow: var(--shadow); }
+.d6-title { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+.d6-subtitle { font-size: 12px; color: var(--text-dim); margin-bottom: 20px; }
+.d6-item { margin-bottom: 14px; }
+.d6-item:last-child { margin-bottom: 0; }
+.d6-label-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.d6-label { font-size: 13px; font-weight: 600; }
+.d6-value { font-size: 12px; color: var(--text-dim); font-weight: 600; }
+.d6-bar-bg { height: 10px; background: rgba(255,255,255,0.04); border-radius: 5px; overflow: hidden; }
+.d6-bar-fill { height: 100%; border-radius: 5px; transition: width 1s cubic-bezier(0.4,0,0.2,1); position: relative; }
+.d6-bar-fill::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent); animation: shimmer 2.5s infinite; }
+@keyframes shimmer { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+
+/* --- Module List --- */
+.module-section { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow); }
+.section-title { font-size: 16px; font-weight: 700; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+.module-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.module-item {
+  display: flex; align-items: center; gap: 12px; padding: 14px 16px;
+  background: rgba(255,255,255,0.02); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); transition: var(--transition); cursor: pointer;
+}
+.module-item:hover { background: rgba(255,255,255,0.04); border-color: var(--border-light); transform: translateX(4px); }
+.module-layer-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; box-shadow: 0 0 8px currentColor; }
+.module-info { flex: 1; min-width: 0; }
+.module-name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.module-desc { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+.module-layer { font-size: 10px; padding: 2px 8px; border-radius: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; flex-shrink: 0; }
+
+/* --- Tables --- */
+.data-table { width: 100%; border-collapse: collapse; }
+.data-table thead th {
+  text-align: left; padding: 12px 16px; font-size: 11px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-dim);
+  background: rgba(255,255,255,0.02); border-bottom: 1px solid var(--border);
+  cursor: pointer; user-select: none; transition: var(--transition); white-space: nowrap;
+}
+.data-table thead th:hover { color: var(--text); background: rgba(255,255,255,0.04); }
+.data-table thead th .sort-indicator { margin-left: 4px; opacity: 0.4; font-size: 10px; }
+.data-table tbody td { padding: 12px 16px; font-size: 13px; border-bottom: 1px solid rgba(255,255,255,0.03); }
+.data-table tbody tr { transition: var(--transition); }
+.data-table tbody tr:hover { background: rgba(255,255,255,0.03); }
+
+/* --- Badges --- */
+.badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 10px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; border: 1px solid; }
+.badge-idle { background: rgba(16,185,129,0.1); color: var(--success); border-color: rgba(16,185,129,0.2); }
+.badge-running { background: rgba(59,130,246,0.1); color: var(--info); border-color: rgba(59,130,246,0.2); }
+.badge-error { background: rgba(239,68,68,0.1); color: var(--danger); border-color: rgba(239,68,68,0.2); }
+.badge-strategic { background: rgba(139,92,246,0.1); color: var(--purple); border-color: rgba(139,92,246,0.2); }
+.badge-operational { background: rgba(59,130,246,0.1); color: var(--info); border-color: rgba(59,130,246,0.2); }
+.badge-analytical { background: rgba(16,185,129,0.1); color: var(--success); border-color: rgba(16,185,129,0.2); }
+.badge-creative { background: rgba(245,158,11,0.1); color: var(--warning); border-color: rgba(245,158,11,0.2); }
+.badge-critical { background: rgba(239,68,68,0.1); color: var(--danger); border-color: rgba(239,68,68,0.2); }
+.badge-reflective { background: rgba(236,72,153,0.1); color: var(--pink); border-color: rgba(236,72,153,0.2); }
+.badge-admin { background: rgba(148,163,184,0.1); color: var(--text-dim); border-color: rgba(148,163,184,0.2); }
+
+/* --- Filters i Search --- */
+.filters-bar { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; align-items: center; }
+.filter-btn {
+  padding: 7px 16px; border-radius: 20px; border: 1px solid var(--border);
+  background: transparent; color: var(--text-dim); font-size: 12px; font-weight: 600;
+  cursor: pointer; transition: var(--transition); font-family: inherit;
+}
+.filter-btn:hover { border-color: var(--border-light); color: var(--text); background: rgba(255,255,255,0.03); }
+.filter-btn.active { background: linear-gradient(135deg, var(--accent), var(--w1)); color: #fff; border-color: transparent; box-shadow: 0 2px 12px rgba(99,102,241,0.3); }
+.search-box {
+  padding: 8px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+  background: rgba(255,255,255,0.03); color: var(--text); font-size: 13px;
+  font-family: inherit; outline: none; transition: var(--transition); min-width: 220px;
+}
+.search-box:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(99,102,241,0.1); }
+.search-box::placeholder { color: var(--text-muted); }
+
+/* --- Decision Stream --- */
+.decision-list { display: flex; flex-direction: column; gap: 10px; }
+.decision-item {
+  display: flex; flex-direction: column; gap: 10px; padding: 14px 18px;
+  background: linear-gradient(145deg, var(--card), var(--card-hover));
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  transition: var(--transition); animation: slideIn 0.4s ease; cursor: pointer;
+}
+@keyframes slideIn { from { opacity: 0; transform: translateX(-20px); } to { opacity: 1; transform: translateX(0); } }
+.decision-item:hover { border-color: var(--border-light); transform: translateX(4px); }
+.decision-item.expanded { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(99,102,241,0.15); }
+.decision-main { display: flex; align-items: center; gap: 14px; }
+.decision-time { font-size: 11px; color: var(--text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; min-width: 70px; }
+.decision-intent { flex-shrink: 0; }
+.decision-body { flex: 1; min-width: 0; }
+.decision-style { font-size: 12px; font-weight: 600; }
+.decision-target { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+.decision-confidence { font-size: 13px; font-weight: 700; color: var(--success); flex-shrink: 0; min-width: 45px; text-align: right; }
+.decision-detail {
+  display: none; margin-top: 4px; padding: 12px 14px;
+  background: rgba(255,255,255,0.02); border-radius: var(--radius-sm);
+  border-left: 3px solid var(--accent); font-size: 12px; line-height: 1.7;
+  color: var(--text-dim); animation: fadeIn 0.25s ease;
+}
+.decision-item.expanded .decision-detail { display: block; }
+.decision-detail-row { display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 6px; }
+.decision-detail-row:last-child { margin-bottom: 0; }
+.decision-detail-label { color: var(--text-muted); font-weight: 600; min-width: 60px; }
+.decision-detail-value { color: var(--text); }
+.decision-detail-desc { color: var(--text-dim); font-style: italic; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+
+/* --- Health Panel --- */
+.health-grid { display: grid; grid-template-columns: 280px 1fr; gap: 24px; }
+.gauge-container { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 30px; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+.gauge-value { font-size: 42px; font-weight: 800; margin-top: 12px; line-height: 1; }
+.gauge-label { font-size: 12px; color: var(--text-dim); margin-top: 6px; text-transform: uppercase; letter-spacing: 1px; }
+.metrics-list { display: flex; flex-direction: column; gap: 16px; }
+.metric-item { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 16px 20px; }
+.metric-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.metric-name { font-size: 13px; font-weight: 600; }
+.metric-value { font-size: 13px; font-weight: 700; color: var(--text-dim); }
+.metric-bar-bg { height: 8px; background: rgba(255,255,255,0.04); border-radius: 4px; overflow: hidden; }
+.metric-bar-fill { height: 100%; border-radius: 4px; transition: width 0.8s cubic-bezier(0.4,0,0.2,1); }
+
+/* --- Alerts --- */
+.alerts-section { margin-top: 24px; }
+.alert-item {
+  display: flex; align-items: center; gap: 12px; padding: 12px 16px;
+  border-radius: var(--radius-sm); margin-bottom: 8px; font-size: 13px;
+  border: 1px solid; animation: fadeIn 0.3s ease;
+}
+.alert-warn { background: rgba(245,158,11,0.06); color: var(--warning); border-color: rgba(245,158,11,0.15); }
+.alert-error { background: rgba(239,68,68,0.06); color: var(--danger); border-color: rgba(239,68,68,0.15); }
+.alert-info { background: rgba(59,130,246,0.06); color: var(--info); border-color: rgba(59,130,246,0.15); }
+
+/* --- Belief Cards --- */
+.belief-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+.belief-card {
+  background: linear-gradient(145deg, var(--card), var(--card-hover));
+  border: 1px solid var(--border); border-radius: var(--radius); padding: 20px;
+  box-shadow: var(--shadow); transition: var(--transition); position: relative; overflow: hidden;
+}
+.belief-card::before {
+  content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%;
+  background: linear-gradient(180deg, var(--accent), var(--w1)); opacity: 0.6;
+}
+.belief-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); border-color: var(--border-light); }
+.belief-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+.belief-id { font-size: 10px; color: var(--text-muted); font-family: monospace; }
+.belief-content { font-size: 13px; line-height: 1.55; margin-bottom: 14px; color: var(--text); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.belief-footer { display: flex; justify-content: space-between; align-items: center; }
+.belief-date { font-size: 11px; color: var(--text-muted); }
+
+/* Circle progress */
+.circle-progress { position: relative; width: 44px; height: 44px; flex-shrink: 0; }
+.circle-progress svg { transform: rotate(-90deg); }
+.circle-bg { fill: none; stroke: rgba(255,255,255,0.06); stroke-width: 4; }
+.circle-fill { fill: none; stroke-width: 4; stroke-linecap: round; transition: stroke-dashoffset 0.8s ease; }
+.circle-text { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; }
+
+/* --- Emotion Timeline --- */
+.timeline-section { margin-top: 24px; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow); }
+.timeline { position: relative; padding-left: 24px; }
+.timeline::before { content: ''; position: absolute; left: 6px; top: 0; bottom: 0; width: 2px; background: linear-gradient(180deg, var(--accent), var(--w1), var(--w6)); border-radius: 1px; }
+.timeline-item { position: relative; margin-bottom: 20px; padding-left: 20px; }
+.timeline-item:last-child { margin-bottom: 0; }
+.timeline-dot { position: absolute; left: -24px; top: 2px; width: 14px; height: 14px; border-radius: 50%; border: 3px solid var(--bg); box-shadow: 0 0 0 2px currentColor; }
+.timeline-time { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
+.timeline-text { font-size: 13px; }
+
+/* --- Dependency Graph --- */
+.graph-container { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow); position: relative; overflow-x: auto; }
+.graph-layers { display: flex; flex-direction: column; gap: 16px; position: relative; }
+.graph-layer { display: flex; align-items: center; gap: 16px; }
+.graph-layer-label {
+  width: 48px; height: 48px; border-radius: var(--radius-sm); display: flex;
+  align-items: center; justify-content: center; font-size: 14px; font-weight: 800;
+  color: #fff; flex-shrink: 0; box-shadow: 0 2px 12px currentColor;
+}
+.graph-layer-modules { display: flex; gap: 10px; flex-wrap: wrap; }
+.graph-module-tile {
+  padding: 10px 18px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+  background: rgba(255,255,255,0.03); cursor: pointer; transition: var(--transition);
+  font-size: 13px; font-weight: 600; position: relative;
+}
+.graph-module-tile:hover { background: rgba(255,255,255,0.06); border-color: var(--border-light); transform: scale(1.05); box-shadow: var(--shadow); }
+.graph-module-tile.selected { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(99,102,241,0.2), var(--shadow); }
+.graph-arrows { position: absolute; left: 24px; right: 0; top: 0; bottom: 0; pointer-events: none; z-index: 0; }
+
+/* Graph detail panel */
+.graph-detail {
+  margin-top: 20px; padding: 20px; background: rgba(255,255,255,0.02);
+  border: 1px solid var(--border); border-radius: var(--radius-sm); display: none;
+}
+.graph-detail.show { display: block; animation: fadeIn 0.3s ease; }
+.graph-detail-title { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+.graph-detail-desc { font-size: 13px; color: var(--text-dim); margin-bottom: 12px; }
+.graph-detail-meta { display: flex; gap: 20px; font-size: 12px; color: var(--text-muted); }
+
+/* --- Scrollbar --- */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--border-light); }
+
+/* --- Responsive --- */
+@media (max-width: 768px) {
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); }
+  .main { margin-left: 0; }
+  .menu-toggle { display: block; }
+  .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  .health-grid { grid-template-columns: 1fr; }
+  .belief-grid { grid-template-columns: 1fr; }
+  .module-grid { grid-template-columns: 1fr; }
+  .topbar-right { gap: 10px; }
+  .status-pill span:last-child { display: none; }
+  .filters-bar { flex-direction: column; align-items: stretch; }
+  .search-box { width: 100%; min-width: unset; }
+}
+@media (max-width: 480px) {
+  .kpi-grid { grid-template-columns: 1fr; }
+  .content { padding: 16px; }
+  .topbar { padding: 0 12px; }
+}
+
+/* --- Agent Dropdown --- */
+.agent-dropdown-btn:hover { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(99,102,241,0.1); }
+.agent-dropdown-menu::-webkit-scrollbar { width: 4px; }
+.agent-dropdown-menu::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+.agent-dropdown-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 10px; border-radius: 6px; cursor: pointer;
+  font-size: 12px; color: var(--text); transition: var(--transition);
+  border: none; background: none; width: 100%; text-align: left; font-family: inherit;
+}
+.agent-dropdown-item:hover { background: rgba(99,102,241,0.1); }
+.agent-dropdown-item .agent-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.agent-dropdown-item .agent-info { flex: 1; min-width: 0; }
+.agent-dropdown-item .agent-id { font-weight: 600; font-size: 11px; }
+.agent-dropdown-item .agent-layer { font-size: 10px; color: var(--text-muted); }
+.agent-dropdown-item.active-agent { background: rgba(99,102,241,0.12); }
+
+/* --- Utility --- */
+.text-center { text-align: center; }
+.mt-16 { margin-top: 16px; }
+.mb-16 { margin-bottom: 16px; }
+.hidden { display: none !important; }
+
+/* Empty state */
+.empty-state { text-align: center; padding: 60px 20px; color: var(--text-muted); }
+.empty-state-icon { font-size: 48px; margin-bottom: 16px; opacity: 0.3; }
+.empty-state-text { font-size: 14px; }
+/* ================================================
+   KK1 Command Terminal — Styles
+   ================================================ */
+#kk1-terminal {
+  display: flex; flex-direction: column;
+  height: calc(100vh - var(--topbar-h) - 24px);
+  background: linear-gradient(180deg, #0c1222 0%, #0F172A 100%);
+  border: 1px solid var(--border); border-radius: var(--radius);
+  overflow: hidden; font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+  box-shadow: var(--shadow-lg);
+}
+.term-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 16px; background: rgba(30,41,59,0.8);
+  border-bottom: 1px solid var(--border); flex-shrink: 0;
+}
+.term-title { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; }
+.term-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--success); box-shadow: 0 0 8px rgba(16,185,129,0.5); animation: termPulse 2s infinite; }
+@keyframes termPulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+.term-controls { display: flex; gap: 6px; }
+.term-btn { background: var(--card); border: 1px solid var(--border); color: var(--text-dim); padding: 4px 8px; border-radius: 6px; cursor: pointer; font-size: 12px; transition: var(--transition); }
+.term-btn:hover { background: var(--card-hover); color: var(--text); border-color: var(--accent); }
+
+/* Historia */
+.term-history {
+  flex: 1; overflow-y: auto; padding: 16px;
+  display: flex; flex-direction: column; gap: 6px;
+  scroll-behavior: smooth;
+}
+.term-history::-webkit-scrollbar { width: 6px; }
+.term-history::-webkit-scrollbar-track { background: transparent; }
+.term-history::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+/* Wiadomości */
+.term-msg { font-size: 13px; line-height: 1.6; animation: msgFadeIn 0.2s ease; }
+@keyframes msgFadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+.term-user { display: flex; gap: 8px; align-items: flex-start; }
+.term-user-label { color: var(--accent); font-weight: 700; white-space: nowrap; flex-shrink: 0; }
+.term-user-text { color: var(--text); word-break: break-word; }
+
+.term-system { margin-left: 0; }
+.term-system .term-pre { margin: 0; white-space: pre-wrap; word-break: break-word; font-family: inherit; }
+.term-welcome .term-pre { color: var(--accent); }
+.term-response .term-pre { color: var(--success); border-left: 3px solid var(--success); padding-left: 12px; margin: 4px 0; }
+.term-error .term-pre { color: var(--danger); }
+.term-help .term-pre { color: var(--cyan); }
+
+/* Wiadomości warstw */
+.term-layer { display: flex; align-items: flex-start; gap: 8px; }
+.term-layer-badge {
+  font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 4px;
+  text-transform: uppercase; letter-spacing: 0.5px; flex-shrink: 0;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+}
+.term-layer-text { color: var(--text-dim); font-size: 12px; }
+.layer-w0 { background: rgba(59,130,246,0.15); color: var(--w0); border: 1px solid rgba(59,130,246,0.3); }
+.layer-w1 { background: rgba(139,92,246,0.15); color: var(--w1); border: 1px solid rgba(139,92,246,0.3); }
+.layer-w2 { background: rgba(16,185,129,0.15); color: var(--w2); border: 1px solid rgba(16,185,129,0.3); }
+.layer-w3 { background: rgba(245,158,11,0.15); color: var(--w3); border: 1px solid rgba(245,158,11,0.3); }
+.layer-w4 { background: rgba(239,68,68,0.15); color: var(--w4); border: 1px solid rgba(239,68,68,0.3); }
+.layer-w5 { background: rgba(6,182,212,0.15); color: var(--w5); border: 1px solid rgba(6,182,212,0.3); }
+.layer-w6 { background: rgba(236,72,153,0.15); color: var(--w6); border: 1px solid rgba(236,72,153,0.3); }
+.layer-fuko { background: rgba(239,68,68,0.2); color: #F87171; border: 1px solid rgba(239,68,68,0.4); }
+.layer-discard { background: rgba(100,116,139,0.15); color: var(--text-muted); border: 1px solid var(--border); }
+
+/* Linia inputu */
+.term-input-line {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 12px 16px; background: rgba(15,23,42,0.95);
+  border-top: 1px solid var(--border); flex-shrink: 0;
+}
+.term-prompt {
+  color: var(--accent); font-weight: 700; font-size: 13px;
+  padding-top: 6px; flex-shrink: 0; user-select: none;
+}
+.term-input {
+  flex: 1; background: transparent; border: none; outline: none;
+  color: var(--text); font-size: 13px; font-family: inherit;
+  resize: none; min-height: 24px; max-height: 120px;
+  line-height: 1.5;
+}
+.term-input::placeholder { color: var(--text-muted); }
+.term-send-btn {
+  background: linear-gradient(135deg, var(--accent), var(--w1));
+  border: none; color: #fff; padding: 6px 12px; border-radius: 8px;
+  cursor: pointer; font-size: 14px; transition: var(--transition); flex-shrink: 0;
+}
+.term-send-btn:hover { transform: scale(1.05); box-shadow: 0 0 16px rgba(99,102,241,0.4); }
+
+/* Status bar */
+.term-status-bar {
+  padding: 4px 16px; font-size: 11px; color: var(--text-muted);
+  background: rgba(15,23,42,0.9); border-top: 1px solid var(--border);
+  font-family: 'Segoe UI', system-ui, sans-serif; flex-shrink: 0;
+}
+
+/* Toggle Switch */
+.term-toggle input:checked + .toggle-slider { background: var(--success); }
+.term-toggle input:checked + .toggle-slider span { transform: translateX(14px); }
+.term-toggle input:not(:checked) + .toggle-slider { background: var(--border); }
+
+/* Inline Edit */
+.term-user-text[contenteditable="true"] {
+  background: rgba(99,102,241,0.1); border: 1px dashed var(--accent);
+  border-radius: 4px; padding: 2px 6px; outline: none; cursor: text;
+  min-width: 100px; display: inline-block;
+}
+.term-edit-hint { font-size: 10px; color: var(--accent); margin-left: 8px; opacity: 0; transition: opacity 0.2s; }
+.term-user:hover .term-edit-hint { opacity: 1; }
+
+/* Responsywność */
+@media (max-width: 768px) {
+  #kk1-terminal { height: calc(100vh - var(--topbar-h) - 16px); border-radius: var(--radius-sm); }
+  .term-header { padding: 8px 12px; }
+  .term-history { padding: 12px; }
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+<!-- ===== SIDEBAR ===== -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">KK1</div>
+    <div>
+      <div class="logo-text">Core v2.0</div>
+      <div class="logo-sub">Dashboard</div>
+    </div>
+  </div>
+  <ul class="sidebar-nav">
+    <li><a href="#/terminal" class="nav-link active" data-route="/terminal"><span class="nav-icon">&#128187;</span> Terminal</a></li>
+    <li><a href="#/" class="nav-link" data-route="/"><span class="nav-icon">&#127968;</span> Overview</a></li>
+    <li><a href="#/agents" class="nav-link" data-route="/agents"><span class="nav-icon">&#128126;</span> Agents</a></li>
+    <li><a href="#/decisions" class="nav-link" data-route="/decisions"><span class="nav-icon">&#9889;</span> Decisions</a></li>
+    <li><a href="#/health" class="nav-link" data-route="/health"><span class="nav-icon">&#128154;</span> Health</a></li>
+    <li><a href="#/beliefs" class="nav-link" data-route="/beliefs"><span class="nav-icon">&#128161;</span> Beliefs</a></li>
+    <li><a href="#/graph" class="nav-link" data-route="/graph"><span class="nav-icon">&#127760;</span> Graph</a></li>
+  </ul>
+  <button class="sidebar-toggle" id="sidebarToggle" title="Zwiń/rozwiń">&#9664;</button>
+  <div class="sidebar-footer">KK1 Core v2.0 &copy; 2026</div>
+</aside>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<!-- ===== MAIN ===== -->
+<div class="main">
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="menu-toggle" id="menuToggle">&#9776;</button>
+      <span class="topbar-title">KK1 Core v2.0</span>
+    </div>
+    <div class="topbar-right">
+      <div class="status-pill online" id="apiStatus">
+        <span class="pulse-dot"></span>
+        <span>API Online</span>
+      </div>
+      <div class="status-pill ws-offline" id="wsStatus">
+        <span class="pulse-dot"></span>
+        <span>WS Offline</span>
+      </div>
+      <!-- Active Agent Dropdown -->
+      <div class="agent-dropdown" id="agentDropdown" style="position:relative;">
+        <button class="agent-dropdown-btn" id="agentDropdownBtn" style="display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:8px;background:var(--card);border:1px solid var(--border);color:var(--text);font-size:12px;font-weight:600;cursor:pointer;transition:var(--transition);font-family:inherit;max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+          <span style="width:8px;height:8px;border-radius:50%;background:var(--success);box-shadow:0 0 6px var(--success);flex-shrink:0;"></span>
+          <span id="activeAgentName">@ceo — CEO Agent</span>
+          <span style="margin-left:4px;font-size:10px;opacity:0.5;">&#9662;</span>
+        </button>
+        <div class="agent-dropdown-menu" id="agentDropdownMenu" style="display:none;position:absolute;top:100%;right:0;margin-top:6px;width:220px;max-height:320px;overflow-y:auto;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-lg);z-index:100;animation:fadeIn 0.15s ease;">
+          <div style="padding:8px 12px;font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.8px;border-bottom:1px solid var(--border);">Wybierz Agenta</div>
+          <div id="agentDropdownList" style="padding:4px;"></div>
+        </div>
+      </div>
+      <div class="clock" id="clock">--:--:--</div>
+    </div>
+  </header>
+
+  <!-- Content -->
+  <main class="content">
+
+    <!-- PANEL 1: KK1 Command Terminal -->
+    <section class="panel active" id="panel-terminal">
+      <div id="kk1-terminal"></div>
+    </section>
+
+    <!-- PANEL 2: System Overview -->
+    <section class="panel" id="panel-overview">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Aktywni Agenci</div>
+          <div class="kpi-value" style="color:var(--w0)" id="kpi-agents">47</div>
+          <div class="kpi-sub">z 47 zarejestrowanych</div>
+          <span class="kpi-icon">&#128126;</span>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Podjęte Decyzje</div>
+          <div class="kpi-value" style="color:var(--w1)" id="kpi-decisions">156</div>
+          <div class="kpi-sub">od startu systemu</div>
+          <span class="kpi-icon">&#9889;</span>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Przekonania</div>
+          <div class="kpi-value" style="color:var(--w2)" id="kpi-beliefs">89</div>
+          <div class="kpi-sub">w drzewie wiedzy</div>
+          <span class="kpi-icon">&#128161;</span>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Emocje</div>
+          <div class="kpi-value" style="color:var(--w6)" id="kpi-emotions">34</div>
+          <div class="kpi-sub">zarejestrowane stany</div>
+          <span class="kpi-icon">&#128150;</span>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Moduły</div>
+          <div class="kpi-value" style="color:var(--w0)" id="kpi-modules">10</div>
+          <div class="kpi-sub">10 zarejestrowanych modułów</div>
+          <span class="kpi-icon">&#128187;</span>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Warstwy</div>
+          <div class="kpi-value" style="color:var(--w1);font-size:24px" id="kpi-layers">7</div>
+          <div class="kpi-sub">W0–W6 (7 warstw)</div>
+          <span class="kpi-icon">&#127760;</span>
+        </div>
+      </div>
+
+      <div class="d6-section">
+        <div class="d6-title">Priorytety 6D</div>
+        <div class="d6-subtitle">Strategiczne wagi decyzyjne systemu KK1</div>
+        <div id="d6-container"></div>
+      </div>
+
+      <div class="module-section">
+        <div class="section-title">&#128187; Zarejestrowane Moduły</div>
+        <div class="module-grid" id="overview-modules"></div>
+      </div>
+    </section>
+
+    <!-- PANEL 2: Agent Map -->
+    <section class="panel" id="panel-agents">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
+        <div class="section-title" style="margin:0">&#128126; Mapa Agentów</div>
+        <div class="filters-bar" style="margin:0">
+          <button class="filter-btn active" data-filter="all">Wszystkie</button>
+          <button class="filter-btn" data-filter="poznawcza">Poznawcza</button>
+          <button class="filter-btn" data-filter="systemowa">Systemowa</button>
+          <button class="filter-btn" data-filter="wykonawcza">Wykonawcza</button>
+          <button class="filter-btn" data-filter="emocjonalna">Emocjonalna</button>
+          <button class="filter-btn" data-filter="strategiczna">Strategiczna</button>
+          <input type="text" class="search-box" id="agentSearch" placeholder="Szukaj agenta...">
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="data-table" id="agents-table">
+          <thead>
+            <tr>
+              <th data-sort="id">ID <span class="sort-indicator">&#8693;</span></th>
+              <th data-sort="name">Nazwa <span class="sort-indicator">&#8693;</span></th>
+              <th data-sort="layer">Warstwa <span class="sort-indicator">&#8693;</span></th>
+              <th data-sort="state">Stan <span class="sort-indicator">&#8693;</span></th>
+              <th data-sort="tasks_completed" style="text-align:right">Zadania <span class="sort-indicator">&#8693;</span></th>
+            </tr>
+          </thead>
+          <tbody id="agents-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- PANEL 3: Decision Stream -->
+    <section class="panel" id="panel-decisions">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
+        <div class="section-title" style="margin:0">&#9889; Strumień Decyzji</div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="badge badge-analytical" id="decision-count">0 decyzji</span>
+          <span style="font-size:11px;color:var(--text-muted)">Odświeżanie co 10s</span>
+        </div>
+      </div>
+      <div class="decision-list" id="decision-list"></div>
+    </section>
+
+    <!-- PANEL 4: System Health -->
+    <section class="panel" id="panel-health">
+      <div class="section-title" style="margin-bottom:20px">&#128154; Zdrowie Systemu</div>
+      <div class="health-grid">
+        <div class="gauge-container">
+          <svg width="160" height="90" viewBox="0 0 160 90">
+            <path d="M 20 85 A 60 60 0 0 1 140 85" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="12" stroke-linecap="round"/>
+            <path id="gauge-arc" d="M 20 85 A 60 60 0 0 1 140 85" fill="none" stroke="url(#gaugeGrad)" stroke-width="12" stroke-linecap="round"
+              stroke-dasharray="188.5" stroke-dashoffset="188.5" transition="stroke-dashoffset 1s ease"/>
+            <defs><linearGradient id="gaugeGrad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#EF4444"/><stop offset="50%" stop-color="#F59E0B"/><stop offset="100%" stop-color="#10B981"/></linearGradient></defs>
+          </svg>
+          <div class="gauge-value" id="gauge-value">0%</div>
+          <div class="gauge-label">Health Score</div>
+        </div>
+        <div>
+          <div class="metrics-list" id="health-metrics"></div>
+        </div>
+      </div>
+      <div class="alerts-section">
+        <div class="section-title" style="margin-bottom:12px;font-size:14px">&#128227; Alerty</div>
+        <div id="alerts-container"></div>
+      </div>
+      <div class="kpi-grid mt-16" style="grid-template-columns:repeat(3,1fr)">
+        <div class="kpi-card"><div class="kpi-label">Uptime</div><div class="kpi-value" style="color:var(--w2);font-size:24px" id="kpi-uptime">99.9%</div></div>
+        <div class="kpi-card"><div class="kpi-label">Requests/s</div><div class="kpi-value" style="color:var(--w0);font-size:24px" id="kpi-rps">142</div></div>
+        <div class="kpi-card"><div class="kpi-label">Avg Latency</div><div class="kpi-value" style="color:var(--w5);font-size:24px" id="kpi-latency">23ms</div></div>
+      </div>
+    </section>
+
+    <!-- PANEL 5: Belief Explorer -->
+    <section class="panel" id="panel-beliefs">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
+        <div class="section-title" style="margin:0">&#128161; Eksplorator Przekonań</div>
+        <div class="filters-bar" style="margin:0">
+          <button class="filter-btn active" data-bfilter="all">Wszystkie</button>
+          <button class="filter-btn" data-bfilter="strategic">Strategiczne</button>
+          <button class="filter-btn" data-bfilter="operational">Operacyjne</button>
+          <button class="filter-btn" data-bfilter="analytical">Analityczne</button>
+          <button class="filter-btn" data-bfilter="creative">Kreatywne</button>
+          <input type="text" class="search-box" id="beliefSearch" placeholder="Szukaj przekonania...">
+        </div>
+      </div>
+      <div class="belief-grid" id="belief-grid"></div>
+
+      <div class="timeline-section">
+        <div class="section-title" style="margin-bottom:16px">&#9200; Oś Czasu Emocji</div>
+        <div class="timeline" id="emotion-timeline"></div>
+      </div>
+    </section>
+
+    <!-- PANEL 6: Dependency Graph -->
+    <section class="panel" id="panel-graph">
+      <div class="section-title" style="margin-bottom:20px">&#127760; Graf Zależności Warstw W0-W6</div>
+      <div class="graph-container">
+        <div class="graph-layers" id="graph-layers"></div>
+        <svg class="graph-arrows" id="graph-arrows" width="100%" height="100%"></svg>
+      </div>
+      <div class="graph-detail" id="graph-detail">
+        <div class="graph-detail-title" id="gd-title"></div>
+        <div class="graph-detail-desc" id="gd-desc"></div>
+        <div class="graph-detail-meta">
+          <span>Warstwa: <strong id="gd-layer">-</strong></span>
+          <span>Zależności: <strong id="gd-deps">-</strong></span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+<!-- ===== RIGHT PANEL: Session History ===== -->
+<div id="right-panel">
+  <div class="rp-header">
+    <span>&#128193; Sesje</span>
+    <button id="btn-new-session" title="Nowa sesja">+</button>
+  </div>
+  <div id="sessions-list"></div>
+  <div class="rp-toggle" id="rpToggle" title="Zwiń panel sesji (w prawo)">
+    <span class="rp-toggle-icon">&#9654;</span> Zwiń panel
+  </div>
+</div>
+</div>
+</div>
+
+<script>
+// ================================================
+// KK1 Core v2.0 — Dashboard JavaScript
+// ================================================
+
+// --- Kolory intencji i warstw ---
+const INTENT_COLORS = {
+  strategic: 'badge-strategic', operational: 'badge-operational',
+  analytical: 'badge-analytical', creative: 'badge-creative',
+  critical: 'badge-critical', reflective: 'badge-reflective', admin: 'badge-admin'
+};
+const INTENT_LABELS = {
+  strategic: 'Strategiczna', operational: 'Operacyjna', analytical: 'Analityczna',
+  creative: 'Kreatywna', critical: 'Krytyczna', reflective: 'Refleksyjna', admin: 'Admin'
+};
+const LAYER_COLORS = {
+  'poznawcza': '#3B82F6', 'systemowa': '#8B5CF6', 'wykonawcza': '#10B981',
+  'emocjonalna': '#EC4899', 'strategiczna': '#F59E0B'
+};
+const LAYER_BG = {
+  'poznawcza': 'rgba(59,130,246,0.1)', 'systemowa': 'rgba(139,92,246,0.1)',
+  'wykonawcza': 'rgba(16,185,129,0.1)', 'emocjonalna': 'rgba(236,72,153,0.1)',
+  'strategiczna': 'rgba(245,158,11,0.1)'
+};
+const W_COLORS = { W0: '#3B82F6', W1: '#8B5CF6', W2: '#10B981', W3: '#F59E0B', W4: '#EF4444', W5: '#06B6D4', W6: '#EC4899' };
+const W_LABELS = { W0: 'Dane Wejściowe', W1: 'Analiza', W2: 'Orchestracja', W3: 'API', W4: 'Decyzje', W5: 'Pamięć', W6: 'Protokoły' };
+
+// ================================================
+// MOCK DATA
+// ================================================
+
+const MOCK_AGENTS = [
+  {id:"@ceo",name:"CEO Agent",layer:"strategiczna",state:"idle",tasks_completed:142},
+  {id:"@strateg",name:"Strateg",layer:"strategiczna",state:"running",tasks_completed:89},
+  {id:"@system-admin",name:"System Admin",layer:"systemowa",state:"idle",tasks_completed:256},
+  {id:"@architect",name:"Architect",layer:"strategiczna",state:"running",tasks_completed:67},
+  {id:"@analyst",name:"Analyst",layer:"poznawcza",state:"running",tasks_completed:198},
+  {id:"@researcher",name:"Researcher",layer:"poznawcza",state:"idle",tasks_completed:134},
+  {id:"@executor",name:"Executor",layer:"wykonawcza",state:"running",tasks_completed:312},
+  {id:"@validator",name:"Validator",layer:"wykonawcza",state:"idle",tasks_completed:178},
+  {id:"@emotions",name:"Emotions",layer:"emocjonalna",state:"running",tasks_completed:45},
+  {id:"@empathy",name:"Empathy Engine",layer:"emocjonalna",state:"idle",tasks_completed:56},
+  {id:"@memory",name:"Memory Keeper",layer:"systemowa",state:"running",tasks_completed:223},
+  {id:"@planner",name:"Planner",layer:"strategiczna",state:"idle",tasks_completed:78},
+  {id:"@coder",name:"Coder",layer:"wykonawcza",state:"running",tasks_completed:445},
+  {id:"@debugger",name:"Debugger",layer:"wykonawcza",state:"idle",tasks_completed:189},
+  {id:"@tester",name:"Tester",layer:"wykonawcza",state:"running",tasks_completed:267},
+  {id:"@security",name:"Security Guard",layer:"systemowa",state:"running",tasks_completed:334},
+  {id:"@auditor",name:"Auditor",layer:"poznawcza",state:"idle",tasks_completed:112},
+  {id:"@reporter",name:"Reporter",layer:"poznawcza",state:"idle",tasks_completed:87},
+  {id:"@communicator",name:"Communicator",layer:"emocjonalna",state:"running",tasks_completed:156},
+  {id:"@negotiator",name:"Negotiator",layer:"emocjonalna",state:"idle",tasks_completed:34},
+  {id:"@innovator",name:"Innovator",layer:"strategiczna",state:"running",tasks_completed:65},
+  {id:"@optimizer",name:"Optimizer",layer:"poznawcza",state:"running",tasks_completed:178},
+  {id:"@monitor",name:"Monitor",layer:"systemowa",state:"running",tasks_completed:289},
+  {id:"@scheduler",name:"Scheduler",layer:"systemowa",state:"idle",tasks_completed:198},
+  {id:"@indexer",name:"Indexer",layer:"poznawcza",state:"idle",tasks_completed:145},
+  {id:"@searcher",name:"Searcher",layer:"poznawcza",state:"running",tasks_completed:234},
+  {id:"@ranker",name:"Ranker",layer:"poznawcza",state:"idle",tasks_completed:167},
+  {id:"@summarizer",name:"Summarizer",layer:"poznawcza",state:"running",tasks_completed:198},
+  {id:"@translator",name:"Translator",layer:"wykonawcza",state:"idle",tasks_completed:123},
+  {id:"@formatter",name:"Formatter",layer:"wykonawcza",state:"idle",tasks_completed:145},
+  {id:"@checker",name:"Quality Checker",layer:"wykonawcza",state:"running",tasks_completed:267},
+  {id:"@predictor",name:"Predictor",layer:"poznawcza",state:"running",tasks_completed:89},
+  {id:"@simulator",name:"Simulator",layer:"poznawcza",state:"idle",tasks_completed:56},
+  {id:"@explorer",name:"Explorer",layer:"strategiczna",state:"running",tasks_completed:78},
+  {id:"@resolver",name:"Conflict Resolver",layer:"strategiczna",state:"idle",tasks_completed:34},
+  {id:"@balancer",name:"Load Balancer",layer:"systemowa",state:"running",tasks_completed:312},
+  {id:"@notifier",name:"Notifier",layer:"emocjonalna",state:"running",tasks_completed:145},
+  {id:"@logger",name:"Logger",layer:"systemowa",state:"running",tasks_completed:567},
+  {id:"@profiler",name:"Profiler",layer:"systemowa",state:"idle",tasks_completed:234},
+  {id:"@compressor",name:"Compressor",layer:"wykonawcza",state:"idle",tasks_completed:89},
+  {id:"@encoder",name:"Encoder",layer:"wykonawcza",state:"running",tasks_completed:156},
+  {id:"@tokenizer",name:"Tokenizer",layer:"wykonawcza",state:"idle",tasks_completed:178},
+  {id:"@classifier",name:"Classifier",layer:"poznawcza",state:"running",tasks_completed:245},
+  {id:"@extractor",name:"Extractor",layer:"poznawcza",state:"idle",tasks_completed:134},
+  {id:"@linker",name:"Linker",layer:"poznawcza",state:"running",tasks_completed:167},
+  {id:"@weighter",name:"Weighter",layer:"poznawcza",state:"idle",tasks_completed:98},
+  {id:"@merger",name:"Merger",layer:"wykonawcza",state:"idle",tasks_completed:112}
+];
+
+const MOCK_DECISIONS = [
+  {timestamp:"2026-05-24T10:23:00",intent:"strategic",confidence:0.95,style:"guardian",target_agent:"@ceo",
+    decision_context:"System zidentyfikowal wysoki potencjal dzwigni (25%) przy silnym alignment ze Strategic DNA (85%). Wybrano sciezke bezposredniej realizacji.",
+    available_paths:["Direct execution (karol_direct)","Delegate to specialist","Queue for review","Research phase first"],
+    selected_path:"Direct execution (karol_direct)",impact_score:0.87,cognitive_style:"mentor",
+    emotional_state:{confidence:0.92,stress:0.15,focus:0.88,curiosity:0.75,energy:0.80}},
+  {timestamp:"2026-05-24T10:15:00",intent:"critical",confidence:0.88,style:"emergency",target_agent:"@system-admin",
+    decision_context:"Wykryto anomalie w module W4 — error rate wzrosl o 340%. Wymagana natychmiastowa interwencja.",
+    available_paths:["Emergency rollback","Isolate module","Escalate to on-call","Apply hotfix"],
+    selected_path:"Isolate module",impact_score:0.95,cognitive_style:"guardian",
+    emotional_state:{confidence:0.78,stress:0.82,focus:0.91,curiosity:0.30,energy:0.85}},
+  {timestamp:"2026-05-24T10:08:00",intent:"operational",confidence:0.92,style:"standard",target_agent:"@executor",
+    decision_context:"Standardowy task z pipeline'u — deploy mikroserwisu z wersji 2.3.1 na staging.",
+    available_paths:["Auto-deploy","Manual review first","Schedule for window","Skip this version"],
+    selected_path:"Auto-deploy",impact_score:0.62,cognitive_style:"operator",
+    emotional_state:{confidence:0.94,stress:0.10,focus:0.82,curiosity:0.20,energy:0.75}},
+  {timestamp:"2026-05-24T09:55:00",intent:"analytical",confidence:0.87,style:"deep-dive",target_agent:"@analyst",
+    decision_context:"Dane z ostatniego kwartalu wskazuja trend wzrostowy — wymagana gleboka analiza korelacji.",
+    available_paths:["Deep analysis (6h)","Quick summary","Delegate to data team","Queue for next sprint"],
+    selected_path:"Deep analysis (6h)",impact_score:0.74,cognitive_style:"explorer",
+    emotional_state:{confidence:0.81,stress:0.25,focus:0.90,curiosity:0.92,energy:0.70}},
+  {timestamp:"2026-05-24T09:42:00",intent:"creative",confidence:0.79,style:"brainstorm",target_agent:"@innovator",
+    decision_context:"User requested novel approach to data visualization — low confidence, high exploration value.",
+    available_paths:["Brainstorm session","Research existing solutions","Prototype quickly","Defer to backlog"],
+    selected_path:"Prototype quickly",impact_score:0.55,cognitive_style:"visionary",
+    emotional_state:{confidence:0.65,stress:0.20,focus:0.72,curiosity:0.95,energy:0.88}},
+  {timestamp:"2026-05-24T09:30:00",intent:"strategic",confidence:0.93,style:"guardian",target_agent:"@strateg",
+    decision_context:"Kwartylowy przeglad KPI — wszystkie wskazniki zielone, sugerowana eskalacja budzetu R&D.",
+    available_paths:["Approve increase","Maintain current","Reallocate","Request more data"],
+    selected_path:"Approve increase",impact_score:0.81,cognitive_style:"mentor",
+    emotional_state:{confidence:0.93,stress:0.12,focus:0.85,curiosity:0.60,energy:0.78}},
+  {timestamp:"2026-05-24T09:18:00",intent:"reflective",confidence:0.85,style:"review",target_agent:"@architect",
+    decision_context:"Cykliczny audit architektury — wykryto 3 techniczne dlugi, priorytetyzacja naprawy.",
+    available_paths:["Full refactor","Incremental fix","Document only","Escalate to tech-leads"],
+    selected_path:"Incremental fix",impact_score:0.70,cognitive_style:"architect",
+    emotional_state:{confidence:0.86,stress:0.35,focus:0.88,curiosity:0.55,energy:0.72}},
+  {timestamp:"2026-05-24T09:05:00",intent:"operational",confidence:0.91,style:"standard",target_agent:"@coder",
+    decision_context:"Code review zakończone — 2 minor issues, brak blockerow. Mozliwy merge do main.",
+    available_paths:["Merge approved","Request changes","Run extended tests","Manual review"],
+    selected_path:"Merge approved",impact_score:0.58,cognitive_style:"operator",
+    emotional_state:{confidence:0.91,stress:0.08,focus:0.80,curiosity:0.25,energy:0.70}},
+  {timestamp:"2026-05-24T08:52:00",intent:"critical",confidence:0.96,style:"emergency",target_agent:"@security",
+    decision_context:"IDS wykryl podejrzany ruch z nieznanego IP — potencjalny probe ataku na API gateway.",
+    available_paths:["Block IP immediately","Monitor closely","Trigger incident response","False positive check"],
+    selected_path:"Block IP immediately",impact_score:0.93,cognitive_style:"guardian",
+    emotional_state:{confidence:0.89,stress:0.75,focus:0.95,curiosity:0.40,energy:0.90}},
+  {timestamp:"2026-05-24T08:40:00",intent:"analytical",confidence:0.84,style:"deep-dive",target_agent:"@researcher",
+    decision_context:"Nowy zbior danych z monitoringu — 14M rekordow, wymaga przetworzenia i ekstrakcji wzorcow.",
+    available_paths:["Process immediately","Sample and analyze","Distribute to cluster","Queue for night batch"],
+    selected_path:"Sample and analyze",impact_score:0.68,cognitive_style:"explorer",
+    emotional_state:{confidence:0.77,stress:0.22,focus:0.86,curiosity:0.88,energy:0.65}},
+  {timestamp:"2026-05-24T08:28:00",intent:"admin",confidence:0.99,style:"auto",target_agent:"@system-admin",
+    decision_context:"Automatyczny cron — codzienny backup i cleanup logow. Zero anomalii.",
+    available_paths:["Execute routine","Skip today","Extended cleanup","Notify admin"],
+    selected_path:"Execute routine",impact_score:0.35,cognitive_style:"operator",
+    emotional_state:{confidence:0.99,stress:0.02,focus:0.60,curiosity:0.10,energy:0.50}},
+  {timestamp:"2026-05-24T08:15:00",intent:"creative",confidence:0.76,style:"brainstorm",target_agent:"@explorer",
+    decision_context:"Brainstorming session — user requested 5 alternative approaches to caching layer.",
+    available_paths:["Generate proposals","Research papers","Quick POC","Workshop with team"],
+    selected_path:"Generate proposals",impact_score:0.52,cognitive_style:"visionary",
+    emotional_state:{confidence:0.70,stress:0.15,focus:0.68,curiosity:0.90,energy:0.82}},
+  {timestamp:"2026-05-24T08:02:00",intent:"strategic",confidence:0.94,style:"guardian",target_agent:"@planner",
+    decision_context:"Planowanie roadmapy Q3 — alignment z celami Strategic DNA na poziomie 91%.",
+    available_paths:["Approve roadmap","Request adjustments","Split into phases","Deep dive on risks"],
+    selected_path:"Approve roadmap",impact_score:0.85,cognitive_style:"mentor",
+    emotional_state:{confidence:0.94,stress:0.18,focus:0.87,curiosity:0.65,energy:0.80}},
+  {timestamp:"2026-05-24T07:50:00",intent:"operational",confidence:0.89,style:"standard",target_agent:"@validator",
+    decision_context:"Walidacja konfiguracji produkcyjnej — diff wykryl 2 zmiany, obie autoryzowane.",
+    available_paths:["Approve config","Revert changes","Request approval","Detailed audit"],
+    selected_path:"Approve config",impact_score:0.55,cognitive_style:"operator",
+    emotional_state:{confidence:0.89,stress:0.12,focus:0.78,curiosity:0.30,energy:0.68}},
+  {timestamp:"2026-05-24T07:38:00",intent:"reflective",confidence:0.82,style:"review",target_agent:"@ceo",
+    decision_context:"Tygodniowy przeglad systemu — 47 decyzji, 96% accuracy, 2 wymagajace follow-up.",
+    available_paths:["Publish report","Schedule follow-ups","Escalate items","Archive"],
+    selected_path:"Publish report",impact_score:0.72,cognitive_style:"architect",
+    emotional_state:{confidence:0.88,stress:0.20,focus:0.82,curiosity:0.50,energy:0.75}},
+  {timestamp:"2026-05-24T07:25:00",intent:"analytical",confidence:0.90,style:"deep-dive",target_agent:"@predictor",
+    decision_context:"Model predykcyjny wskazuje 87% prawdopodobienstwo wzrostu zapotrzebowania na zasoby.",
+    available_paths:["Scale proactively","Monitor trend","Alert ops team","Run simulation"],
+    selected_path:"Scale proactively",impact_score:0.78,cognitive_style:"explorer",
+    emotional_state:{confidence:0.85,stress:0.28,focus:0.89,curiosity:0.72,energy:0.70}},
+  {timestamp:"2026-05-24T07:12:00",intent:"critical",confidence:0.86,style:"emergency",target_agent:"@monitor",
+    decision_context:"Spike w latency na poziomie 95th percentile — 230ms vs norma 45ms.",
+    available_paths:["Investigate now","Auto-scale","Page on-call","Collect traces"],
+    selected_path:"Collect traces",impact_score:0.88,cognitive_style:"guardian",
+    emotional_state:{confidence:0.82,stress:0.65,focus:0.92,curiosity:0.55,energy:0.85}},
+  {timestamp:"2026-05-24T07:00:00",intent:"operational",confidence:0.93,style:"standard",target_agent:"@scheduler",
+    decision_context:"Planowanie dziennych jobow — 23 zadania, 0 konfliktow, est. 4h 12min.",
+    available_paths:["Execute schedule","Reorder priorities","Defer non-critical","Run in parallel"],
+    selected_path:"Execute schedule",impact_score:0.48,cognitive_style:"operator",
+    emotional_state:{confidence:0.93,stress:0.08,focus:0.80,curiosity:0.22,energy:0.72}}
+];
+
+const MOCK_BELIEFS = [
+  {id:"b_001",content:"Kluczowa decyzja strategiczna Q2: ekspansja na rynki wschodzące z priorytetem na Azję Południowo-Wschodnią i Amerykę Łacińską jako kolejne fazy",confidence:0.92,category:"strategic",created_at:"2026-05-20"},
+  {id:"b_002",content:"Optymalizacja pipeline'u CI/CD redukuje czas deploymentu o 34% i eliminuje 78% błędów regresyjnych w środowisku staging",confidence:0.88,category:"operational",created_at:"2026-05-21"},
+  {id:"b_003",content:"Model predykcyjny wskazuje 87% prawdopodobieństwo wzrostu zapotrzebowania na zasoby obliczeniowe w kolejnym kwartale",confidence:0.87,category:"analytical",created_at:"2026-05-22"},
+  {id:"b_004",content:"Restrukturyzacja zespołów zgodnie z koncepcją squadsów przyspiesza delivery o 22% przy wyższym morale zespołu",confidence:0.85,category:"strategic",created_at:"2026-05-19"},
+  {id:"b_005",content:"Wdrożenie mechanizmu auto-healing dla mikroserwisów zmniejsza MTTR (Mean Time To Recovery) z 45min do 8min",confidence:0.91,category:"operational",created_at:"2026-05-23"},
+  {id:"b_006",content:"Analiza sentymentu klientów wskazuje na 94% pozytywnych opinii po wprowadzeniu nowego interfejsu dashboardu",confidence:0.94,category:"analytical",created_at:"2026-05-22"},
+  {id:"b_007",content:"Architektura event-driven z Kafka jako backbone zapewnia skalowalność do 100k events/sec bez degradacji latency",confidence:0.89,category:"strategic",created_at:"2026-05-18"},
+  {id:"b_008",content:"Automatyczny system rollback'u z checkpointami co 5 minut eliminuje ryzyko długotrwałych outage'ów",confidence:0.93,category:"operational",created_at:"2026-05-21"},
+  {id:"b_009",content:"Eksperymenty z fine-tuningiem LLM na wewnętrznych danych pokazują 23% poprawę w dokładności odpowiedzi",confidence:0.81,category:"analytical",created_at:"2026-05-20"},
+  {id:"b_010",content:"Koncepcja modularnych agentów z jasnymi interfejsami pozwala na niezależny rozwój i testowanie komponentów",confidence:0.90,category:"strategic",created_at:"2026-05-17"},
+  {id:"b_011",content:"Caching na poziomie Redis z TTL 300s redukuje obciążenie bazy danych o 62% przy wzroście hit ratio do 94%",confidence:0.86,category:"operational",created_at:"2026-05-19"},
+  {id:"b_012",content:"Rozproszony tracing z OpenTelemetry umożliwia identyfikację bottlenecków w ciągu <30 sekund",confidence:0.88,category:"analytical",created_at:"2026-05-23"},
+  {id:"b_013",content:"Strategia multi-cloud z fallback'em między AWS a GCP zapewnia 99.99% SLA bez vendor lock-in",confidence:0.91,category:"strategic",created_at:"2026-05-16"},
+  {id:"b_014",content:"Migracja z REST na gRPC między wewnętrznymi serwisami redukuje latency o 40% i payload o 25%",confidence:0.84,category:"operational",created_at:"2026-05-22"},
+  {id:"b_015",content:"Analiza logów wskazuje na 99.7% skuteczność detekcji anomalii przez model isolation forest",confidence:0.83,category:"analytical",created_at:"2026-05-21"},
+  {id:"b_016",content:"Konwersja monolitu na mikroserwisy przy zachowaniu backward compatibility minimalizuje disruption dla klientów",confidence:0.87,category:"strategic",created_at:"2026-05-15"},
+  {id:"b_017",content:"Circuit breaker pattern z exponential back-off zapobiega cascade failures w rozproszonym systemie",confidence:0.92,category:"operational",created_at:"2026-05-20"},
+  {id:"b_018",content:"Deep learning-based recommendation engine zwiększa engagement o 31% i conversion rate o 18%",confidence:0.79,category:"analytical",created_at:"2026-05-19"},
+  {id:"b_019",content:"Platforma low-code dla analityków biznesowych redukuje time-to-insight z 2 tygodni do 2 dni",confidence:0.86,category:"strategic",created_at:"2026-05-14"},
+  {id:"b_020",content:"Chaos engineering z regularnymi game days buduje odporność systemu na nieprzewidziane awarie",confidence:0.88,category:"operational",created_at:"2026-05-18"}
+];
+
+const MOCK_MODULES = [
+  {id:"w0_ingestion",name:"Data Ingestion Engine",layer:"W0",description:"Wielki Odkurzacz — 6 formatów wejść, sanitizer, entity extractor",dependencies:[]},
+  {id:"w1_identity",name:"Identity Core Engine",layer:"W1",description:"Strategic DNA Filter — Manifest Karol-Core, 5 klasyfikacji, 4 route",dependencies:["w0_ingestion"]},
+  {id:"fuko_flow_v2",name:"FUKO-FLOW v2.0",layer:"W4",description:"Silnik decyzyjny z 6D priorytetyzacją",dependencies:[]},
+  {id:"belief_memory",name:"Belief Memory",layer:"W5",description:"Pamięć przekonań i wiedzy systemowej",dependencies:[]},
+  {id:"agent_orchestrator",name:"Agent Orchestrator",layer:"W2",description:"Orchestracja 47 agentów KK1",dependencies:[]},
+  {id:"dashboard_api",name:"Dashboard API",layer:"W3",description:"5-panelowy dashboard z real-time WebSocket",dependencies:["agent_orchestrator","fuko_flow_v2"]},
+  {id:"auto_improvement",name:"Auto-Improvement",layer:"W6",description:"5-etapowy cykl samodoskonalenia",dependencies:["fuko_flow_v2"]},
+  {id:"protocol_engine",name:"Protocol Engine",layer:"W6",description:"5 komend protokołowych (SNAPSHOT, RESTORE, etc.)",dependencies:["agent_orchestrator"]},
+  {id:"checkpoint_manager",name:"Checkpoint Manager",layer:"W6",description:"Snapshot/restore stanu systemu",dependencies:[]},
+  {id:"integrator",name:"KarolCoreV2",layer:"W4",description:"Singleton integrator łączący wszystkie moduły",dependencies:["fuko_flow_v2","belief_memory","agent_orchestrator"]}
+];
+
+const MOCK_HEALTH = {
+  metrics: [
+    {name:"CPU Usage",value:42,max:100,unit:"%",color:"#3B82F6"},
+    {name:"RAM Usage",value:68,max:100,unit:"%",color:"#8B5CF6"},
+    {name:"Disk Usage",value:54,max:100,unit:"%",color:"#10B981"},
+    {name:"Error Rate",value:0.3,max:5,unit:"%",color:"#EF4444"}
+  ],
+  alerts: [
+    {level:"warn",message:"RAM usage powyżej 65% — rozważ skalowanie"},
+    {level:"info",message:"Auto-backup zakończony pomyślnie o 04:00"}
+  ],
+  uptime: "99.9%", rps: 142, latency: 23, score: 94
+};
+
+const MOCK_EMOTIONS = [
+  {time:"2026-05-24 10:20",text:"Podekscytowanie — nowa decyzja strategiczna",color:"#F59E0B"},
+  {time:"2026-05-24 09:45",text:"Spokój — system stabilny, wszystkie metryki w normie",color:"#10B981"},
+  {time:"2026-05-24 09:10",text:"Napięcie — wykryto anomalię w module FUKO-FLOW",color:"#EF4444"},
+  {time:"2026-05-24 08:30",text:"Optymizm — checkpoint utworzony pomyślnie",color:"#3B82F6"},
+  {time:"2026-05-24 08:00",text:"Zadowolenie — 99.9% uptime utrzymany przez 30 dni",color:"#10B981"},
+  {time:"2026-05-24 07:15",text:"Ciekawość — nowy agent @explorer zarejestrowany",color:"#8B5CF6"},
+  {time:"2026-05-24 06:45",text:"Ulga — wszystkie noctne joby zakończone sukcesem",color:"#06B6D4"}
+];
+
+const MOCK_6D = [
+  {name:"Dźwignia",value:0.25,color:"#3B82F6"},
+  {name:"Monopol",value:0.20,color:"#8B5CF6"},
+  {name:"Compound",value:0.20,color:"#10B981"},
+  {name:"Ekosystem",value:0.15,color:"#F59E0B"},
+  {name:"Dane",value:0.10,color:"#06B6D4"},
+  {name:"Aktywa",value:0.10,color:"#EC4899"}
+];
+
+// ================================================
+// FUNKCJE POMOCNICZE
+// ================================================
+
+function fmtDate(iso) {
+  if(!iso) return '-';
+  const d = new Date(iso);
+  return d.toLocaleString('pl-PL',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+}
+function fmtDateShort(iso) {
+  if(!iso) return '-';
+  const d = new Date(iso);
+  return d.toLocaleDateString('pl-PL');
+}
+
+// Fetch z timeout i fallback do mock data
+async function fetchData(endpoint) {
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 3000);
+    const res = await fetch(endpoint, {signal: ctrl.signal});
+    clearTimeout(timer);
+    if(res.ok) {
+      updateApiStatus(true);
+      return await res.json();
+    }
+  } catch(e) {}
+  updateApiStatus(false);
+  return null;
+}
+
+function updateApiStatus(online) {
+  const el = document.getElementById('apiStatus');
+  if(online) { el.className='status-pill online'; el.innerHTML='<span class="pulse-dot"></span><span>API Online</span>'; }
+  else { el.className='status-pill offline'; el.innerHTML='<span class="pulse-dot" style="animation:none"></span><span>API Offline</span>'; }
+}
+function updateWsStatus(online) {
+  const el = document.getElementById('wsStatus');
+  if(online) { el.className='status-pill live'; el.innerHTML='<span class="pulse-dot"></span><span>WS LIVE</span>'; }
+  else { el.className='status-pill ws-offline'; el.innerHTML='<span class="pulse-dot" style="animation:none"></span><span>WS Offline</span>'; }
+}
+
+// ================================================
+// RENDER: Overview
+// ================================================
+function renderOverview() {
+  // 6D priorytety
+  const d6c = document.getElementById('d6-container');
+  d6c.innerHTML = MOCK_6D.map(d => `
+    <div class="d6-item">
+      <div class="d6-label-row">
+        <span class="d6-label">${d.name}</span>
+        <span class="d6-value">${(d.value*100).toFixed(0)}%</span>
+      </div>
+      <div class="d6-bar-bg">
+        <div class="d6-bar-fill" style="width:0%;background:${d.color}" data-width="${d.value*100}"></div>
+      </div>
+    </div>
+  `).join('');
+  // Animacja pasków
+  requestAnimationFrame(() => {
+    d6c.querySelectorAll('.d6-bar-fill').forEach(bar => {
+      setTimeout(() => bar.style.width = bar.dataset.width+'%', 50);
+    });
+  });
+
+  // Moduły
+  document.getElementById('overview-modules').innerHTML = MOCK_MODULES.map(m => `
+    <div class="module-item">
+      <span class="module-layer-dot" style="background:${W_COLORS[m.layer]||'#6366F1'};color:${W_COLORS[m.layer]||'#6366F1'}"></span>
+      <div class="module-info">
+        <div class="module-name">${m.name}</div>
+        <div class="module-desc">${m.description}</div>
+      </div>
+      <span class="module-layer" style="background:${W_COLORS[m.layer]||'#6366F1'}15;color:${W_COLORS[m.layer]||'#6366F1'}">${m.layer}</span>
+    </div>
+  `).join('');
+}
+
+// ================================================
+// RENDER: Agent Map
+// ================================================
+let agentFilter = 'all', agentSort = {col:'name',asc:true}, agentSearch = '';
+
+function renderAgents() {
+  let data = [...MOCK_AGENTS];
+  if(agentFilter !== 'all') data = data.filter(a => a.layer === agentFilter);
+  if(agentSearch) data = data.filter(a => a.name.toLowerCase().includes(agentSearch.toLowerCase()) || a.id.toLowerCase().includes(agentSearch.toLowerCase()));
+  data.sort((a,b) => {
+    let va = a[agentSort.col], vb = b[agentSort.col];
+    if(typeof va === 'string') { va=va.toLowerCase(); vb=vb.toLowerCase(); }
+    return agentSort.asc ? (va>vb?1:-1) : (va>vb?-1:1);
+  });
+
+  document.getElementById('agents-tbody').innerHTML = data.map(a => `
+    <tr>
+      <td><code style="font-size:12px;color:var(--text-dim)">${a.id}</code></td>
+      <td style="font-weight:600">${a.name}</td>
+      <td><span class="badge" style="background:${LAYER_BG[a.layer]||'rgba(99,102,241,0.1)'};color:${LAYER_COLORS[a.layer]||'#6366F1'};border-color:${LAYER_COLORS[a.layer]||'#6366F1'}22">${a.layer}</span></td>
+      <td><span class="badge badge-${a.state}">${a.state}</span></td>
+      <td style="text-align:right;font-weight:700;color:var(--text-dim)">${a.tasks_completed.toLocaleString()}</td>
+    </tr>
+  `).join('') || '<tr><td colspan="5"><div class="empty-state"><div class="empty-state-icon">&#128269;</div><div class="empty-state-text">Brak agentów spełniających kryteria</div></div></td></tr>';
+}
+
+// ================================================
+// RENDER: Decision Stream
+// ================================================
+function renderDecisions() {
+  const list = document.getElementById('decision-list');
+  const decisions = [...MOCK_DECISIONS];
+  document.getElementById('decision-count').textContent = decisions.length + ' decyzji';
+  list.innerHTML = decisions.map((d, idx) => `
+    <div class="decision-item" data-idx="${idx}">
+      <div class="decision-main">
+        <div class="decision-time">${fmtDate(d.timestamp)}</div>
+        <div class="decision-intent"><span class="badge ${INTENT_COLORS[d.intent]||'badge-admin'}">${INTENT_LABELS[d.intent]||d.intent}</span></div>
+        <div class="decision-body">
+          <div class="decision-style">${d.style}</div>
+          <div class="decision-target">&#10132; ${d.target_agent}</div>
+        </div>
+        <div class="decision-confidence">${(d.confidence*100).toFixed(0)}%</div>
+      </div>
+      <div class="decision-detail">
+        <div class="decision-detail-row">
+          <span><span class="decision-detail-label">Temat:</span> <span class="decision-detail-value">${getDecisionTopic(d.intent, d.style)}</span></span>
+          <span><span class="decision-detail-label">Status:</span> <span class="decision-detail-value">${d.confidence > 0.9 ? '&#9989; Zatwierdzona' : d.confidence > 0.7 ? '&#9201; Weryfikacja' : '&#128308; Wymaga review'}</span></span>
+          <span><span class="decision-detail-label">Trigger:</span> <span class="decision-detail-value">${getDecisionTrigger(d.intent)}</span></span>
+        </div>
+        <div class="decision-detail-desc">${getDecisionExplanation(d)}</div>
+        <!-- Deep Reasoning Section -->
+        <div style="margin-top:10px;padding:12px;background:rgba(0,188,212,0.04);border:1px solid rgba(0,188,212,0.15);border-radius:8px;">
+          <div style="font-size:11px;font-weight:700;color:#4dd0e1;margin-bottom:8px;">&#129504; Wnioskowanie Strategiczne</div>
+          <!-- Decision Context -->
+          <div style="font-size:12px;color:var(--text);margin-bottom:10px;font-style:italic;">
+            ${d.decision_context || 'Brak kontekstu decyzyjnego.'}
+          </div>
+          <!-- Available Paths -->
+          <div style="font-size:11px;color:var(--text-dim);margin-bottom:8px;">
+            <strong>Dostepne sciezki:</strong>
+            ${(d.available_paths || []).map(p => `<span style="display:block;padding:2px 0;">${p === d.selected_path ? '&#9679; ' : '&#9675; '}${p}</span>`).join('')}
+          </div>
+          <!-- Impact + Cognitive Style -->
+          <div style="display:flex;gap:20px;font-size:11px;margin-bottom:8px;">
+            <span>Impact Score: <strong style="color:#00bcd4;">${Math.round((d.impact_score || 0) * 100)}%</strong></span>
+            <span>Styl poznawczy: <strong style="color:#00bcd4;">${d.cognitive_style || 'guardian'}</strong></span>
+          </div>
+          <!-- Emotional State -->
+          ${d.emotional_state ? `
+          <div style="display:flex;gap:12px;font-size:11px;padding:6px;background:rgba(255,255,255,0.02);border-radius:4px;">
+            <span>Confidence: <strong style="color:${d.emotional_state.confidence > 0.7 ? '#10B981' : '#F59E0B'}">${Math.round(d.emotional_state.confidence * 100)}%</strong></span>
+            <span>Stress: <strong style="color:${d.emotional_state.stress < 0.3 ? '#10B981' : '#EF4444'}">${Math.round(d.emotional_state.stress * 100)}%</strong></span>
+            <span>Focus: <strong style="color:${d.emotional_state.focus > 0.7 ? '#10B981' : '#F59E0B'}">${Math.round(d.emotional_state.focus * 100)}%</strong></span>
+          </div>
+          ` : ''}
+        </div>
+      </div>
+    </div>
+  `).join('');
+  // Click to expand
+  list.querySelectorAll('.decision-item').forEach(item => {
+    item.addEventListener('click', (e) => {
+      if (e.target.closest('.decision-detail')) return;
+      item.classList.toggle('expanded');
+    });
+  });
+}
+
+function getDecisionTopic(intent, style) {
+  const topics = {
+    strategic: 'Planowanie strategiczne', operational: 'Operacje bieżące',
+    analytical: 'Analiza danych', creative: 'Generowanie pomysłów',
+    critical: 'Kryzys / Awaria', reflective: 'Przegląd systemu', admin: 'Administracja'
+  };
+  return topics[intent] || intent;
+}
+function getDecisionTrigger(intent) {
+  const triggers = {
+    strategic: 'threshold_score > 0.85', operational: 'scheduled / request',
+    analytical: 'data_anomaly_detected', creative: 'user_prompt / brainstorm',
+    critical: 'error_rate_spike', reflective: 'cycle_completed', admin: 'auto_cron'
+  };
+  return triggers[intent] || 'manual';
+}
+function getDecisionExplanation(d) {
+  const explanations = [
+    `Decyzja została podjęta na podstawie analizy priorytetów 6D (Dźwignia: 0.25, Monopol: 0.20, Compound: 0.20). Agent ${d.target_agent} otrzymał routing z modelem stylu "${d.style}".`,
+    `System ocenił intencję jako ${INTENT_LABELS[d.intent]||d.intent} z confidence ${(d.confidence*100).toFixed(0)}%. Routing przez W2 SDA skierował do ${d.target_agent} z powodu zgodności ze Strategic DNA.`,
+    `FUKO-FLOW v2.0 przetworzył input przez pipeline W0→W1→W2. Decyzja spełnia kryteria leverage_focus i compound_effect. Status: ${d.confidence > 0.9 ? 'auto-approved' : 'review_required'}.`
+  ];
+  return explanations[Math.floor(Math.random() * explanations.length)];
+}
+
+function addDecision(dec) {
+  const list = document.getElementById('decision-list');
+  const el = document.createElement('div');
+  el.className = 'decision-item';
+  el.innerHTML = `
+    <div class="decision-main">
+      <div class="decision-time">${fmtDate(dec.timestamp)}</div>
+      <div class="decision-intent"><span class="badge ${INTENT_COLORS[dec.intent]||'badge-admin'}">${INTENT_LABELS[dec.intent]||dec.intent}</span></div>
+      <div class="decision-body">
+        <div class="decision-style">${dec.style}</div>
+        <div class="decision-target">&#10132; ${dec.target_agent}</div>
+      </div>
+      <div class="decision-confidence">${(dec.confidence*100).toFixed(0)}%</div>
+    </div>
+    <div class="decision-detail">
+      <div class="decision-detail-row">
+        <span><span class="decision-detail-label">Temat:</span> <span class="decision-detail-value">${getDecisionTopic(dec.intent, dec.style)}</span></span>
+        <span><span class="decision-detail-label">Status:</span> <span class="decision-detail-value">${dec.confidence > 0.9 ? '&#9989; Zatwierdzona' : dec.confidence > 0.7 ? '&#9201; Weryfikacja' : '&#128308; Wymaga review'}</span></span>
+        <span><span class="decision-detail-label">Trigger:</span> <span class="decision-detail-value">${getDecisionTrigger(dec.intent)}</span></span>
+      </div>
+      <div class="decision-detail-desc">${getDecisionExplanation(dec)}</div>
+      <!-- Deep Reasoning Section -->
+      <div style="margin-top:10px;padding:12px;background:rgba(0,188,212,0.04);border:1px solid rgba(0,188,212,0.15);border-radius:8px;">
+        <div style="font-size:11px;font-weight:700;color:#4dd0e1;margin-bottom:8px;">&#129504; Wnioskowanie Strategiczne</div>
+        <!-- Decision Context -->
+        <div style="font-size:12px;color:var(--text);margin-bottom:10px;font-style:italic;">
+          ${dec.decision_context || 'Brak kontekstu decyzyjnego.'}
+        </div>
+        <!-- Available Paths -->
+        <div style="font-size:11px;color:var(--text-dim);margin-bottom:8px;">
+          <strong>Dostepne sciezki:</strong>
+          ${(dec.available_paths || []).map(p => `<span style="display:block;padding:2px 0;">${p === dec.selected_path ? '&#9679; ' : '&#9675; '}${p}</span>`).join('')}
+        </div>
+        <!-- Impact + Cognitive Style -->
+        <div style="display:flex;gap:20px;font-size:11px;margin-bottom:8px;">
+          <span>Impact Score: <strong style="color:#00bcd4;">${Math.round((dec.impact_score || 0) * 100)}%</strong></span>
+          <span>Styl poznawczy: <strong style="color:#00bcd4;">${dec.cognitive_style || 'guardian'}</strong></span>
+        </div>
+        <!-- Emotional State -->
+        ${dec.emotional_state ? `
+        <div style="display:flex;gap:12px;font-size:11px;padding:6px;background:rgba(255,255,255,0.02);border-radius:4px;">
+          <span>Confidence: <strong style="color:${dec.emotional_state.confidence > 0.7 ? '#10B981' : '#F59E0B'}">${Math.round(dec.emotional_state.confidence * 100)}%</strong></span>
+          <span>Stress: <strong style="color:${dec.emotional_state.stress < 0.3 ? '#10B981' : '#EF4444'}">${Math.round(dec.emotional_state.stress * 100)}%</strong></span>
+          <span>Focus: <strong style="color:${dec.emotional_state.focus > 0.7 ? '#10B981' : '#F59E0B'}">${Math.round(dec.emotional_state.focus * 100)}%</strong></span>
+        </div>
+        ` : ''}
+      </div>
+    </div>
+  `;
+  el.addEventListener('click', (e) => {
+    if (e.target.closest('.decision-detail')) return;
+    el.classList.toggle('expanded');
+  });
+  el.style.animation = 'slideIn 0.4s ease';
+  list.insertBefore(el, list.firstChild);
+  const cnt = document.getElementById('decision-count');
+  const n = parseInt(cnt.textContent) + 1;
+  cnt.textContent = n + ' decyzji';
+  while(list.children.length > 25) list.removeChild(list.lastChild);
+}
+
+// ================================================
+// RENDER: Health
+// ================================================
+function renderHealth() {
+  const h = MOCK_HEALTH;
+  // Gauge
+  const score = h.score;
+  const arc = document.getElementById('gauge-arc');
+  const offset = 188.5 - (score/100)*188.5;
+  requestAnimationFrame(() => { setTimeout(() => arc.style.strokeDashoffset = offset, 100); });
+  document.getElementById('gauge-value').textContent = score+'%';
+  document.getElementById('gauge-value').style.color = score>80?'#10B981':score>50?'#F59E0B':'#EF4444';
+
+  // Metrics
+  document.getElementById('health-metrics').innerHTML = h.metrics.map(m => `
+    <div class="metric-item">
+      <div class="metric-header">
+        <span class="metric-name">${m.name}</span>
+        <span class="metric-value">${m.value}${m.unit}</span>
+      </div>
+      <div class="metric-bar-bg">
+        <div class="metric-bar-fill" style="width:0%;background:${m.color}" data-width="${(m.value/m.max)*100}"></div>
+      </div>
+    </div>
+  `).join('');
+  requestAnimationFrame(() => {
+    document.querySelectorAll('.metric-bar-fill').forEach(bar => {
+      setTimeout(() => bar.style.width = bar.dataset.width+'%', 100);
+    });
+  });
+
+  // Alerts
+  const ac = document.getElementById('alerts-container');
+  if(h.alerts.length === 0) { ac.innerHTML = '<div class="empty-state"><div class="empty-state-text">Brak aktywnych alertów</div></div>'; }
+  else { ac.innerHTML = h.alerts.map(a => `<div class="alert-item alert-${a.level}">${a.level==='warn'?'&#9888;':a.level==='error'?'&#10060;':'&#8505;'} ${a.message}</div>`).join(''); }
+
+  // KPIs
+  document.getElementById('kpi-uptime').textContent = h.uptime;
+  document.getElementById('kpi-rps').textContent = h.rps;
+  document.getElementById('kpi-latency').textContent = h.latency+'ms';
+}
+
+// ================================================
+// RENDER: Beliefs
+// ================================================
+let beliefFilter = 'all', beliefSearchQ = '';
+
+function renderBeliefs() {
+  let data = [...MOCK_BELIEFS];
+  if(beliefFilter !== 'all') data = data.filter(b => b.category === beliefFilter);
+  if(beliefSearchQ) data = data.filter(b => b.content.toLowerCase().includes(beliefSearchQ.toLowerCase()) || b.id.toLowerCase().includes(beliefSearchQ.toLowerCase()));
+
+  const catColors = {strategic:'#8B5CF6',operational:'#3B82F6',analytical:'#10B981',creative:'#F59E0B'};
+
+  document.getElementById('belief-grid').innerHTML = data.map(b => {
+    const confPct = Math.round(b.confidence*100);
+    const circ = 2*Math.PI*18;
+    return `
+    <div class="belief-card">
+      <div class="belief-header">
+        <span class="belief-id">${b.id}</span>
+        <span class="badge" style="background:${catColors[b.category]||'#6366F1'}15;color:${catColors[b.category]||'#6366F1'};border-color:${catColors[b.category]||'#6366F1'}22">${b.category}</span>
+      </div>
+      <div class="belief-content">${b.content}</div>
+      <div class="belief-footer">
+        <span class="belief-date">${fmtDateShort(b.created_at)}</span>
+        <div class="circle-progress">
+          <svg width="44" height="44" viewBox="0 0 44 44">
+            <circle class="circle-bg" cx="22" cy="22" r="18"/>
+            <circle class="circle-fill" cx="22" cy="22" r="18" stroke="${confPct>80?'#10B981':confPct>50?'#F59E0B':'#EF4444'}"
+              stroke-dasharray="${circ}" stroke-dashoffset="${circ}" data-offset="${circ - (confPct/100)*circ}"/>
+          </svg>
+          <span class="circle-text">${confPct}%</span>
+        </div>
+      </div>
+    </div>
+  `}).join('') || '<div class="empty-state" style="grid-column:1/-1"><div class="empty-state-icon">&#128269;</div><div class="empty-state-text">Brak przekonań spełniających kryteria</div></div>';
+
+  // Animacja kółek
+  requestAnimationFrame(() => {
+    document.querySelectorAll('.circle-fill').forEach(c => {
+      setTimeout(() => c.style.strokeDashoffset = c.dataset.offset, 50);
+    });
+  });
+
+  // Timeline emocji
+  document.getElementById('emotion-timeline').innerHTML = MOCK_EMOTIONS.map(e => `
+    <div class="timeline-item">
+      <span class="timeline-dot" style="color:${e.color}"></span>
+      <div class="timeline-time">${e.time}</div>
+      <div class="timeline-text">${e.text}</div>
+    </div>
+  `).join('');
+}
+
+// ================================================
+// RENDER: Dependency Graph
+// ================================================
+let selectedModule = null;
+
+function renderGraph() {
+  const container = document.getElementById('graph-layers');
+  const layers = ['W0','W1','W2','W3','W4','W5','W6'];
+  container.innerHTML = layers.map(w => {
+    const mods = MOCK_MODULES.filter(m => m.layer === w);
+    return `
+      <div class="graph-layer" data-layer="${w}">
+        <div class="graph-layer-label" style="background:${W_COLORS[w]};box-shadow:0 2px 12px ${W_COLORS[w]}44" title="${W_LABELS[w]}">${w}</div>
+        <div class="graph-layer-modules">
+          ${mods.map(m => `<div class="graph-module-tile ${selectedModule===m.id?'selected':''}" data-id="${m.id}" style="border-color:${W_COLORS[w]}33">${m.name}</div>`).join('')}
+          ${mods.length===0?'<span style="font-size:12px;color:var(--text-muted);padding:10px">Brak modułów</span>':''}
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  // Click handlers
+  container.querySelectorAll('.graph-module-tile').forEach(tile => {
+    tile.addEventListener('click', () => {
+      const id = tile.dataset.id;
+      selectedModule = selectedModule === id ? null : id;
+      renderGraph();
+      showGraphDetail(id);
+    });
+  });
+
+  // SVG arrows
+  drawGraphArrows();
+}
+
+function showGraphDetail(id) {
+  const panel = document.getElementById('graph-detail');
+  const m = MOCK_MODULES.find(x => x.id === id);
+  if(!m || selectedModule !== id) { panel.classList.remove('show'); return; }
+  document.getElementById('gd-title').textContent = m.name;
+  document.getElementById('gd-desc').textContent = m.description;
+  document.getElementById('gd-layer').textContent = m.layer + ' — ' + (W_LABELS[m.layer]||'');
+  document.getElementById('gd-deps').textContent = m.dependencies.length ? m.dependencies.join(', ') : 'Brak';
+  panel.classList.add('show');
+}
+
+function drawGraphArrows() {
+  const svg = document.getElementById('graph-arrows');
+  const container = document.getElementById('graph-layers');
+  svg.innerHTML = '';
+  // Proste strzałki między warstwami (visual flow)
+  const defs = document.createElementNS('http://www.w3.org/2000/svg','defs');
+  const marker = document.createElementNS('http://www.w3.org/2000/svg','marker');
+  marker.setAttribute('id','arrowhead');
+  marker.setAttribute('markerWidth','8'); marker.setAttribute('markerHeight','6');
+  marker.setAttribute('refX','8'); marker.setAttribute('refY','3');
+  marker.setAttribute('orient','auto');
+  const poly = document.createElementNS('http://www.w3.org/2000/svg','polygon');
+  poly.setAttribute('points','0 0, 8 3, 0 6');
+  poly.setAttribute('fill','#475569');
+  marker.appendChild(poly);
+  defs.appendChild(marker);
+  svg.appendChild(defs);
+
+  // Rysuj strzałki między kolejnymi warstwami
+  const layers = container.querySelectorAll('.graph-layer');
+  for(let i=0;i<layers.length-1;i++) {
+    const y1 = (layers[i].offsetTop + layers[i].offsetHeight/2);
+    const y2 = (layers[i+1].offsetTop + layers[i+1].offsetHeight/2);
+    const line = document.createElementNS('http://www.w3.org/2000/svg','line');
+    line.setAttribute('x1','24'); line.setAttribute('y1',y1);
+    line.setAttribute('x2','24'); line.setAttribute('y2',y2-4);
+    line.setAttribute('stroke','#475569'); line.setAttribute('stroke-width','1.5');
+    line.setAttribute('stroke-dasharray','4 3');
+    line.setAttribute('marker-end','url(#arrowhead)');
+    svg.appendChild(line);
+  }
+}
+
+// ================================================
+// ROUTING (hash-based)
+// ================================================
+const ROUTES = {
+  '/terminal': 'panel-terminal',
+  '/': 'panel-overview',
+  '/agents': 'panel-agents',
+  '/decisions': 'panel-decisions',
+  '/health': 'panel-health',
+  '/beliefs': 'panel-beliefs',
+  '/graph': 'panel-graph'
+};
+
+function navigate() {
+  const hash = window.location.hash.replace('#','') || '/terminal';
+  const route = ROUTES[hash] || 'panel-terminal';
+
+  // Ukryj wszystkie panele
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById(route)?.classList.add('active');
+
+  // Aktywny link w sidebar
+  document.querySelectorAll('.nav-link').forEach(a => {
+    a.classList.toggle('active', a.dataset.route === hash);
+  });
+
+  // Zamknij sidebar na mobile
+  if(window.innerWidth <= 768) {
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('sidebarOverlay').classList.remove('show');
+  }
+
+  // Render panelu
+  if(route === 'panel-terminal') setTimeout(() => document.getElementById('term-input')?.focus(), 50);
+  if(route === 'panel-overview') renderOverview();
+  if(route === 'panel-agents') renderAgents();
+  if(route === 'panel-decisions') renderDecisions();
+  if(route === 'panel-health') renderHealth();
+  if(route === 'panel-beliefs') renderBeliefs();
+  if(route === 'panel-graph') { renderGraph(); setTimeout(drawGraphArrows, 100); }
+}
+
+// ================================================
+// SIDEBAR TOGGLE
+// ================================================
+document.getElementById('menuToggle').addEventListener('click', () => {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebarOverlay').classList.toggle('show');
+});
+document.getElementById('sidebarOverlay').addEventListener('click', () => {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebarOverlay').classList.remove('show');
+});
+
+// ================================================
+// FILTERS & SEARCH
+// ================================================
+// Agent filters
+document.addEventListener('click', e => {
+  if(e.target.matches('[data-filter]')) {
+    document.querySelectorAll('[data-filter]').forEach(b => b.classList.remove('active'));
+    e.target.classList.add('active');
+    agentFilter = e.target.dataset.filter;
+    renderAgents();
+  }
+  if(e.target.matches('[data-bfilter]')) {
+    document.querySelectorAll('[data-bfilter]').forEach(b => b.classList.remove('active'));
+    e.target.classList.add('active');
+    beliefFilter = e.target.dataset.bfilter;
+    renderBeliefs();
+  }
+});
+
+// Sortowanie agentów
+document.addEventListener('click', e => {
+  const th = e.target.closest('[data-sort]');
+  if(!th) return;
+  const col = th.dataset.sort;
+  if(agentSort.col === col) agentSort.asc = !agentSort.asc;
+  else { agentSort.col = col; agentSort.asc = true; }
+  // Update indicators
+  document.querySelectorAll('#agents-table thead th').forEach(h => {
+    const ind = h.querySelector('.sort-indicator');
+    if(ind) ind.textContent = h.dataset.sort === col ? (agentSort.asc?'\u2191':'\u2193') : '\u21C5';
+  });
+  renderAgents();
+});
+
+// Search
+let agentSearchDebounce, beliefSearchDebounce;
+document.getElementById('agentSearch')?.addEventListener('input', e => {
+  clearTimeout(agentSearchDebounce);
+  agentSearchDebounce = setTimeout(() => { agentSearch = e.target.value; renderAgents(); }, 200);
+});
+document.getElementById('beliefSearch')?.addEventListener('input', e => {
+  clearTimeout(beliefSearchDebounce);
+  beliefSearchDebounce = setTimeout(() => { beliefSearchQ = e.target.value; renderBeliefs(); }, 200);
+});
+
+// ================================================
+// ZEGAR
+// ================================================
+function updateClock() {
+  const now = new Date();
+  document.getElementById('clock').textContent = now.toLocaleTimeString('pl-PL',{hour12:false});
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ================================================
+// WEBSOCKET
+// ================================================
+let ws = null;
+function connectWS() {
+  try {
+    ws = new WebSocket('ws://localhost:8000/ws/dashboard');
+    ws.onopen = () => updateWsStatus(true);
+    ws.onclose = () => { updateWsStatus(false); setTimeout(connectWS, 5000); };
+    ws.onerror = () => {};
+    ws.onmessage = (ev) => {
+      try {
+        const msg = JSON.parse(ev.data);
+        if(msg.type === 'decision' && msg.data) addDecision(msg.data);
+      } catch(e) {}
+    };
+  } catch(e) { updateWsStatus(false); setTimeout(connectWS, 5000); }
+}
+
+// ================================================
+// AUTO-REFRESH Decyzji co 10s
+// ================================================
+setInterval(() => {
+  if(document.getElementById('panel-decisions').classList.contains('active')) {
+    // Symulacja nowej decyzji
+    const intents = Object.keys(INTENT_COLORS);
+    const styles = ['guardian','emergency','standard','deep-dive','brainstorm','review','auto'];
+    const targets = MOCK_AGENTS.map(a => a.id);
+    const newDec = {
+      timestamp: new Date().toISOString(),
+      intent: intents[Math.floor(Math.random()*intents.length)],
+      confidence: 0.7 + Math.random()*0.29,
+      style: styles[Math.floor(Math.random()*styles.length)],
+      target_agent: targets[Math.floor(Math.random()*targets.length)]
+    };
+    addDecision(newDec);
+  }
+}, 10000);
+
+// ================================================
+// INIT
+// ================================================
+window.addEventListener('hashchange', navigate);
+window.addEventListener('resize', () => { if(document.getElementById('panel-graph').classList.contains('active')) drawGraphArrows(); });
+window.addEventListener('DOMContentLoaded', () => {
+  navigate();
+  connectWS();
+  // Początkowy mock dla overview (domyślny widok)
+  renderOverview();
+});
+
+</script>
+
+<!-- ================================================ -->
+<!-- FAZA 11.5: KK1 COMMAND TERMINAL — Panel Czatu -->
+<script src="terminal.js"></script>
+<script src="sessions.js"></script>
+<!-- FAZA 11: KOKPIT OPERATORA — Voice-Core, Shortcuts & UI -->
+<!-- ================================================ -->
+<script src="shortcuts.js"></script>
+<script src="voice.js"></script>
+<script src="emergency.js"></script>
+<script>
+// ========== COLLAPSIBLE SIDEBAR & RIGHT PANEL ==========
+document.addEventListener('DOMContentLoaded', () => {
+  const app = document.getElementById('app');
+
+  // Sidebar toggle
+  const sidebarToggle = document.getElementById('sidebarToggle');
+  if (sidebarToggle) {
+    sidebarToggle.addEventListener('click', () => {
+      app.classList.toggle('sidebar-expanded');
+      const sidebar = document.getElementById('sidebar');
+      if (app.classList.contains('sidebar-expanded')) {
+        sidebar.style.width = 'var(--sidebar-w)';
+        sidebarToggle.style.transform = 'rotate(0deg)';
+      } else {
+        sidebar.style.width = '56px';
+        sidebarToggle.style.transform = 'rotate(180deg)';
+      }
+    });
+  }
+
+  // Right panel toggle (sesje) — .right-expanded na #app jak sidebar-expanded
+  const rpToggle = document.getElementById('rpToggle');
+  if (rpToggle) {
+    rpToggle.addEventListener('click', () => {
+      app.classList.toggle('right-expanded');
+    });
+  }
+
+  // Keyboard: Ctrl+B = toggle sidebar, Ctrl+J = toggle right panel
+  document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey && e.key === 'b' && !e.shiftKey) {
+      e.preventDefault();
+      sidebarToggle?.click();
+    }
+    if (e.ctrlKey && e.key === 'j' && !e.shiftKey) {
+      e.preventDefault();
+      app.classList.toggle('right-expanded');
+    }
+  });
+
+  // Mobile: swipe left edge to open sidebar
+  let touchStartX = 0;
+  document.addEventListener('touchstart', (e) => {
+    touchStartX = e.touches[0].clientX;
+  });
+  document.addEventListener('touchend', (e) => {
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    if (touchStartX < 20 && dx > 50) {
+      app.classList.add('sidebar-expanded');
+    }
+  });
+
+  // Active Agent Dropdown
+  const agentDropdownBtn = document.getElementById('agentDropdownBtn');
+  const agentDropdownMenu = document.getElementById('agentDropdownMenu');
+  const agentDropdownList = document.getElementById('agentDropdownList');
+  let currentAgent = '@ceo';
+
+  if (agentDropdownBtn && agentDropdownMenu) {
+    // Toggle dropdown
+    agentDropdownBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isOpen = agentDropdownMenu.style.display === 'block';
+      agentDropdownMenu.style.display = isOpen ? 'none' : 'block';
+      if (!isOpen) populateAgentDropdown();
+    });
+
+    // Close on outside click
+    document.addEventListener('click', (e) => {
+      if (!agentDropdownBtn.contains(e.target) && !agentDropdownMenu.contains(e.target)) {
+        agentDropdownMenu.style.display = 'none';
+      }
+    });
+  }
+
+  function populateAgentDropdown() {
+    if (!agentDropdownList) return;
+    agentDropdownList.innerHTML = MOCK_AGENTS.map(a => {
+      const layerColors = {
+        'poznawcza': '#3B82F6', 'systemowa': '#8B5CF6', 'wykonawcza': '#10B981',
+        'emocjonalna': '#EC4899', 'strategiczna': '#F59E0B'
+      };
+      const isActive = a.id === currentAgent;
+      return `<button class="agent-dropdown-item ${isActive ? 'active-agent' : ''}" data-agent="${a.id}" data-name="${a.name}">
+        <span class="agent-dot" style="background:${layerColors[a.layer]||'#6366F1'};box-shadow:0 0 4px ${layerColors[a.layer]||'#6366F1'}"></span>
+        <span class="agent-info">
+          <span class="agent-id">${a.id}</span>
+          <span class="agent-layer">${a.name} · ${a.layer}</span>
+        </span>
+      </button>`;
+    }).join('');
+
+    agentDropdownList.querySelectorAll('.agent-dropdown-item').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentAgent = btn.dataset.agent;
+        const name = btn.dataset.name;
+        document.getElementById('activeAgentName').textContent = currentAgent + ' — ' + name;
+        agentDropdownMenu.style.display = 'none';
+        // Emit event dla innych komponentów
+        window.dispatchEvent(new CustomEvent('agent-changed', { detail: { agent: currentAgent, name } }));
+      });
+    });
+  }
+
+  // Show/hide right panel based on route
+  function updateRightPanelVisibility() {
+    const hash = window.location.hash.replace('#','') || '/terminal';
+    if (hash !== '/terminal') {
+      app.classList.remove('right-expanded');
+    }
+  }
+  window.addEventListener('hashchange', updateRightPanelVisibility);
+  updateRightPanelVisibility();
+});
+// ========== END COLLAPSIBLE ==========
+
+</script>
+
+</body>
+</html>

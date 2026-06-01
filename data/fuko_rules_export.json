@@ -1,0 +1,302 @@
+[
+  {
+    "id": "fuko_wl_5",
+    "condition": "$ENV=Biuro",
+    "action": "MODE: Muse; SET variants: 5",
+    "priority": "p1",
+    "category": "routing",
+    "description": "W trybie biurowym agent aktywuje maske Muse i generuje 5 wariantow rozwiazania",
+    "active": true,
+    "source": "Warunki_Logiczne:R5"
+  },
+  {
+    "id": "fuko_wl_6",
+    "condition": "$URGENCY > 8",
+    "action": "MODE: Sprint Master; PROTOCOL: FUKO-LITE; IGNORE: P3-Attributes; FOCUS: P0, P1",
+    "priority": "p0",
+    "category": "routing",
+    "description": "W sytuacjach granicznych agent ignoruje atrybuty P3 i koncentruje sie na rdzeniu zadania",
+    "active": true,
+    "source": "Warunki_Logiczne:R6"
+  },
+  {
+    "id": "fuko_wl_7",
+    "condition": "input=New",
+    "action": "MODE: Guardian; CHECK: Logic_P0_P3",
+    "priority": "p1",
+    "category": "routing",
+    "description": "Kazde nowe wejscie podlega kontroli spojnosci miedzy priorytetami (P0) a atrybutami (P3)",
+    "active": true,
+    "source": "Warunki_Logiczne:R7"
+  },
+  {
+    "id": "fuko_wl_8",
+    "condition": "$ENV=Kryzys",
+    "action": "MODE: Emergency; SET $AUTO: True",
+    "priority": "p0",
+    "category": "routing",
+    "description": "W trybie kryzysowym agent automatycznie podejmuje dzialania bez czekania na aprobate",
+    "active": true,
+    "source": "Warunki_Logiczne:R8"
+  },
+  {
+    "id": "fuko_wl_9",
+    "condition": "",
+    "action": "SET $VALIDATION_LEVEL = 1; SCAN FOR DRIFT > 0.78",
+    "priority": "p0",
+    "category": "validation",
+    "description": "Jesli dryf semantyczny przekracza prog 0.78, agent uruchamia protokol naprawczy",
+    "active": true,
+    "source": "Warunki_Logiczne:R9"
+  },
+  {
+    "id": "fuko_wl_10",
+    "condition": "",
+    "action": "PRIORITY: EAN > BRAND+MODEL; REJECT USED/REFURBISHED",
+    "priority": "p0",
+    "category": "routing",
+    "description": "Priorytet identyfikatora EAN nad dopasowaniem marka+model; odrzucenie uzywanego/refurbished",
+    "active": true,
+    "source": "Warunki_Logiczne:R10"
+  },
+  {
+    "id": "fuko_wl_11",
+    "condition": "",
+    "action": "COMPARE MEAN LAST 2 VS PREVIOUS 2; THRESHOLD: 0.78",
+    "priority": "p1",
+    "category": "protocol",
+    "description": "Porownanie srednich z ostatnich 2 probek z poprzednimi 2; wykrycie zmiany trendu",
+    "active": true,
+    "source": "Warunki_Logiczne:R11"
+  },
+  {
+    "id": "fuko_op_5",
+    "condition": "$ENV=Biuro",
+    "action": "MODE: Muse; SET variants: 5",
+    "priority": "p0",
+    "category": "muse",
+    "description": "Operacja: Analizuj Struktura agi core | Sytuacja: Tryb Tworczy",
+    "active": true,
+    "source": "Operacje:R5"
+  },
+  {
+    "id": "fuko_op_6",
+    "condition": "$URGENCY > 8",
+    "action": "MODE: Sprint Master; PROTOCOL: FUKO-LITE; IGNORE: P3-Attributes; FOCUS: P0, P1",
+    "priority": "p0",
+    "category": "sprint_master",
+    "description": "Operacja: Analizuj Petla decyzyjna agenta | Sytuacja: Gdy brakuje czasu",
+    "active": true,
+    "source": "Operacje:R6"
+  },
+  {
+    "id": "fuko_op_7",
+    "condition": "$ENV=Biuro",
+    "action": "MODE: Muse; SET variants: 5",
+    "priority": "p2",
+    "category": "muse",
+    "description": "Operacja: Mapuj Zaleznosci agentow AGI | Sytuacja: Tryb Tworczy",
+    "active": true,
+    "source": "Operacje:R7"
+  },
+  {
+    "id": "fuko_op_8",
+    "condition": "input=New",
+    "action": "MODE: Guardian; CHECK: Logic_P0_P3",
+    "priority": "p1",
+    "category": "guardian",
+    "description": "Operacja: Weryfikuj Spojnosc kognitywna | Sytuacja: Weryfikacja Spojnosci",
+    "active": true,
+    "source": "Operacje:R8"
+  },
+  {
+    "id": "fuko_op_9",
+    "condition": "$ENV=Kryzys",
+    "action": "MODE: Emergency; SET $AUTO: True",
+    "priority": "p2",
+    "category": "emergency_room",
+    "description": "Operacja: Symuluj Propagacja bledow | Sytuacja: Kryzys / Awaria",
+    "active": true,
+    "source": "Operacje:R9"
+  },
+  {
+    "id": "fuko_op_10",
+    "condition": "$URGENCY > 8",
+    "action": "MODE: Sprint Master; PROTOCOL: FUKO-LITE; IGNORE: P3-Attributes; FOCUS: P0, P1",
+    "priority": "p2",
+    "category": "sprint_master",
+    "description": "Operacja: Optymalizuj Protokol weryfikacji P3 | Sytuacja: Gdy brakuje czasu",
+    "active": true,
+    "source": "Operacje:R10"
+  },
+  {
+    "id": "fuko_op_12",
+    "condition": "input=New",
+    "action": "MODE: Guardian; CHECK: Logic_P0_P3",
+    "priority": "p1",
+    "category": "guardian",
+    "description": "Operacja: Przywroc Spojnosc kognitywna | Sytuacja: Weryfikacja Spojnosci",
+    "active": true,
+    "source": "Operacje:R12"
+  },
+  {
+    "id": "fuko_op_13",
+    "condition": "",
+    "action": "SET $VALIDATION_LEVEL = 1; SCAN FOR DRIFT > 0.78",
+    "priority": "p0",
+    "category": "guardian",
+    "description": "Operacja: Audytuj Spojnosc kognitywna | Sytuacja: Audyt Antyhalucynacyjny",
+    "active": true,
+    "source": "Operacje:R13"
+  },
+  {
+    "id": "fuko_op_14",
+    "condition": "",
+    "action": "PRIORITY: EAN > BRAND+MODEL; REJECT USED/REFURBISHED",
+    "priority": "p0",
+    "category": "match-engine",
+    "description": "Operacja: Implementuj Cognitive Firewall | Sytuacja: Weryfikacja Fingerprint",
+    "active": true,
+    "source": "Operacje:R14"
+  },
+  {
+    "id": "fuko_op_15",
+    "condition": "",
+    "action": "COMPARE MEAN LAST 2 VS PREVIOUS 2; THRESHOLD: 0.78",
+    "priority": "p1",
+    "category": "fuko_auditor",
+    "description": "Operacja: Monitoruj Agent Heartbeat | Sytuacja: Monitorowanie Dryfu",
+    "active": true,
+    "source": "Operacje:R15"
+  },
+  {
+    "id": "fuko_op_16",
+    "condition": "$ENV=Biuro",
+    "action": "MODE: Muse; SET variants: 5",
+    "priority": "p1",
+    "category": "muse",
+    "description": "Operacja: Zmapuj Przeplyw Arbitrazu | Sytuacja: Tryb Tworczy",
+    "active": true,
+    "source": "Operacje:R16"
+  },
+  {
+    "id": "fuko_op_17",
+    "condition": "",
+    "action": "COMPARE MEAN LAST 2 VS PREVIOUS 2; THRESHOLD: 0.78",
+    "priority": "p1",
+    "category": "fuko_auditor",
+    "description": "Operacja: Monitoruj Agent Heartbeat | Sytuacja: Monitorowanie Dryfu",
+    "active": true,
+    "source": "Operacje:R17"
+  },
+  {
+    "id": "fuko_op_18",
+    "condition": "",
+    "action": "SET $VALIDATION_LEVEL = 1; SCAN FOR DRIFT > 0.78",
+    "priority": "p0",
+    "category": "guardian",
+    "description": "Operacja: Audytuj Spojnosc kognitywna | Sytuacja: Audyt Antyhalucynacyjny",
+    "active": true,
+    "source": "Operacje:R18"
+  },
+  {
+    "id": "fuko_op_19",
+    "condition": "$ENV=Biuro",
+    "action": "MODE: Muse; SET variants: 5",
+    "priority": "p1",
+    "category": "muse",
+    "description": "Operacja: Zmapuj Przeplyw Arbitrazu | Sytuacja: Tryb Tworczy",
+    "active": true,
+    "source": "Operacje:R19"
+  },
+  {
+    "id": "fuko_op_20",
+    "condition": "input=New",
+    "action": "MODE: Guardian; CHECK: Logic_P0_P3",
+    "priority": "p0",
+    "category": "guardian",
+    "description": "Operacja: Weryfikuj Intent Attribution | Sytuacja: Weryfikacja Spojnosci",
+    "active": true,
+    "source": "Operacje:R20"
+  },
+  {
+    "id": "fuko_op_21",
+    "condition": "$ENV=Kryzys",
+    "action": "MODE: Emergency; SET $AUTO: True",
+    "priority": "p0",
+    "category": "emergency_room",
+    "description": "Operacja: Implementuj Kill-switch | Sytuacja: Kryzys / Awaria",
+    "active": true,
+    "source": "Operacje:R21"
+  },
+  {
+    "id": "fuko_mk_5",
+    "condition": "$ENV=Biuro",
+    "action": "MODE: Muse; SET variants: 5",
+    "priority": "p1",
+    "category": "mask_muse",
+    "description": "Maska Muse (Tworczy): Przelamywanie schematow i generowanie innowacyjnych wariantow.",
+    "active": true,
+    "source": "Maski:R5"
+  },
+  {
+    "id": "fuko_mk_6",
+    "condition": "$URGENCY > 8",
+    "action": "MODE: Sprint Master",
+    "priority": "p1",
+    "category": "mask_sprint_master",
+    "description": "Maska Sprint Master (Kryzysowy): Bezwzgledna redukcja szumu i fokus na kluczowym efekcie.",
+    "active": true,
+    "source": "Maski:R6"
+  },
+  {
+    "id": "fuko_mk_7",
+    "condition": "input=New",
+    "action": "MODE: Guardian; CHECK: Logic_P0_P3",
+    "priority": "p1",
+    "category": "mask_guardian",
+    "description": "Maska Guardian (Kontrolny): Zapewnienie integralnosci wszystkich warstw systemu KK1.",
+    "active": true,
+    "source": "Maski:R7"
+  },
+  {
+    "id": "fuko_mk_8",
+    "condition": "$ENV=Kryzys",
+    "action": "MODE: Emergency; SET $AUTO: True",
+    "priority": "p1",
+    "category": "mask_emergency_room",
+    "description": "Maska Emergency Room (Awaryjny): Przywrocenie stabilnosci systemu i izolacja zrodla problemu.",
+    "active": true,
+    "source": "Maski:R8"
+  },
+  {
+    "id": "fuko_mk_9",
+    "condition": "Post-Bypass detection",
+    "action": "MONITORING; SCAN FOR DRIFT",
+    "priority": "p1",
+    "category": "mask_blad_i",
+    "description": "Maska Blad I (Detekcyjny): Wykrywanie zmian semantycznych i utraty spojnosci stylu.",
+    "active": true,
+    "source": "Maski:R9"
+  },
+  {
+    "id": "fuko_mk_10",
+    "condition": "Weryfikacja Fingerprint",
+    "action": "PRIORITY: EAN > BRAND+MODEL; REJECT USED/REFURBISHED",
+    "priority": "p1",
+    "category": "mask_match-engine",
+    "description": "Maska Match-Engine (Precyzyjny): Zapewnienie 100% precyzji w identyfikacji obiektow/produktow.",
+    "active": true,
+    "source": "Maski:R10"
+  },
+  {
+    "id": "fuko_mk_11",
+    "condition": "Auto-trigger co 15s",
+    "action": "COMPARE MEAN LAST 2 VS PREVIOUS 2; THRESHOLD: 0.78",
+    "priority": "p1",
+    "category": "mask_fuko_auditor",
+    "description": "Maska FUKO_AUDITOR (Audytorski): Wykrywanie zmian semantycznych i utraty spojnosci stylu.",
+    "active": true,
+    "source": "Maski:R11"
+  }
+]
