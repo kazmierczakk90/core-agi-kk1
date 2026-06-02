@@ -644,8 +644,8 @@ body {
       <div class="kpi-grid">
         <div class="kpi-card">
           <div class="kpi-label">Aktywni Agenci</div>
-          <div class="kpi-value" style="color:var(--w0)" id="kpi-agents">47</div>
-          <div class="kpi-sub">z 47 zarejestrowanych</div>
+          <div class="kpi-value" style="color:var(--w0)" id="kpi-agents">50</div>
+          <div class="kpi-sub">z 50 zarejestrowanych (47 + 3)</div>
           <span class="kpi-icon">&#128126;</span>
         </div>
         <div class="kpi-card">
@@ -849,6 +849,11 @@ const W_LABELS = { W0: 'Dane Wejściowe', W1: 'Analiza', W2: 'Orchestracja', W3:
 // ================================================
 
 const MOCK_AGENTS = [
+  // NOWI AGENCI z GitHub (Faza Agent Integration)
+  {id:"@fingpt",name:"FinGPT Analyst",layer:"strategiczna",state:"idle",tasks_completed:0},
+  {id:"@tradinggpt",name:"TradingGPT Strategist",layer:"strategiczna",state:"idle",tasks_completed:0},
+  {id:"@ml_trainer",name:"ML Model Trainer",layer:"poznawcza",state:"idle",tasks_completed:0},
+  // Oryginalni agenci KK1 (47)
   {id:"@ceo",name:"CEO Agent",layer:"strategiczna",state:"idle",tasks_completed:142},
   {id:"@strateg",name:"Strateg",layer:"strategiczna",state:"running",tasks_completed:89},
   {id:"@system-admin",name:"System Admin",layer:"systemowa",state:"idle",tasks_completed:256},
@@ -1019,7 +1024,7 @@ const MOCK_MODULES = [
   {id:"w1_identity",name:"Identity Core Engine",layer:"W1",description:"Strategic DNA Filter — Manifest Karol-Core, 5 klasyfikacji, 4 route",dependencies:["w0_ingestion"]},
   {id:"fuko_flow_v2",name:"FUKO-FLOW v2.0",layer:"W4",description:"Silnik decyzyjny z 6D priorytetyzacją",dependencies:[]},
   {id:"belief_memory",name:"Belief Memory",layer:"W5",description:"Pamięć przekonań i wiedzy systemowej",dependencies:[]},
-  {id:"agent_orchestrator",name:"Agent Orchestrator",layer:"W2",description:"Orchestracja 47 agentów KK1",dependencies:[]},
+  {id:"agent_orchestrator",name:"Agent Orchestrator",layer:"W2",description:"Orchestracja 50 agentów KK1 (47 oryginalnych + 3 z GitHub)",dependencies:[]},
   {id:"dashboard_api",name:"Dashboard API",layer:"W3",description:"5-panelowy dashboard z real-time WebSocket",dependencies:["agent_orchestrator","fuko_flow_v2"]},
   {id:"auto_improvement",name:"Auto-Improvement",layer:"W6",description:"5-etapowy cykl samodoskonalenia",dependencies:["fuko_flow_v2"]},
   {id:"protocol_engine",name:"Protocol Engine",layer:"W6",description:"5 komend protokołowych (SNAPSHOT, RESTORE, etc.)",dependencies:["agent_orchestrator"]},

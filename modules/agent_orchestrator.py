@@ -68,21 +68,22 @@ class AgentOrchestrator:
     HEARTBEAT_INTERVAL = 30  # sekundy
     MAX_ERRORS = 5
 
-    # 47 predefiniowanych agentow KK1
+    # 50 predefiniowanych agentow KK1 (47 oryginalnych + 3 z GitHub)
     DEFAULT_AGENTS = [
-        # Warstwa Poznawcza (8)
+        # Warstwa Poznawcza (9) — +1 z GitHub (ML Trainer)
+        ("@ml_trainer", "ML Model Trainer", AgentLayer.POZNAWCZA, AuthLevel.TYMECZASOWY, ["ml_training", "hyperparameter_optimization", "mlops", "ab_testing", "model_deployment"]),
         ("@analyst", "Data Analyst", AgentLayer.POZNAWCZA, AuthLevel.TYMECZASOWY, ["data_analysis", "metrics", "reporting"]),
-        ("@data_scientist", "Data Scientist", AgentLayer.POZNAWCZA, AuthLevel.TYMECZASOWY, ["ml", "modeling", "prediction"]),
-        ("@auditor", "System Auditor", AgentLayer.POZNAWCZA, AuthLevel.REWIZYJNY, ["audit", "compliance", "security_check"]),
-        ("@researcher", "Market Researcher", AgentLayer.POZNAWCZA, AuthLevel.TYMECZASOWY, ["research", "benchmark", "trend_analysis"]),
+        ("@data_scientist", "Data Scientist", AgentLayer.POZNAWCZA, AuthLevel.TYMECZASOWY, ["ml", "modeling", "prediction", "code_first_analytics", "sql_automation", "python_analytics"]),  # +TaskWeaver
+        ("@auditor", "System Auditor", AgentLayer.POZNAWCZA, AuthLevel.REWIZYJNY, ["audit", "compliance", "security_check", "architecture_review", "code_audit", "multi_aspect_review"]),  # +Comprehensive Review
+        ("@researcher", "Market Researcher", AgentLayer.POZNAWCZA, AuthLevel.TYMECZASOWY, ["research", "benchmark", "trend_analysis", "web_scraping", "autonomous_research", "synthesis"]),  # +GPT-Researcher
         ("@psychologist", "User Psychologist", AgentLayer.POZNAWCZA, AuthLevel.TYMECZASOWY, ["psychology", "behavior", "persona"]),
         ("@philosopher", "System Philosopher", AgentLayer.POZNAWCZA, AuthLevel.REWIZYJNY, ["ethics", "reflection", "belief_analysis"]),
         ("@linguist", "Language Analyst", AgentLayer.POZNAWCZA, AuthLevel.TYMECZASOWY, ["nlp", "sentiment", "classification"]),
         ("@therapist", "Emotional Therapist", AgentLayer.POZNAWCZA, AuthLevel.REWIZYJNY, ["emotion", "reflection", "coaching"]),
         # Warstwa Systemowa (10)
         ("@system_admin", "System Administrator", AgentLayer.SYSTEMOWA, AuthLevel.ROOT, ["system_mgmt", "deploy", "config"]),
-        ("@devops", "DevOps Engineer", AgentLayer.SYSTEMOWA, AuthLevel.ROOT, ["ci_cd", "docker", "monitoring"]),
-        ("@security", "Security Officer", AgentLayer.SYSTEMOWA, AuthLevel.ROOT, ["security", "auth", "encryption"]),
+        ("@devops", "DevOps Engineer", AgentLayer.SYSTEMOWA, AuthLevel.ROOT, ["ci_cd", "docker", "monitoring", "iac_validation", "config_generators", "shell_scripting"]),  # +cc-devops-skills
+        ("@security", "Security Officer", AgentLayer.SYSTEMOWA, AuthLevel.ROOT, ["security", "auth", "encryption", "static_analysis", "vulnerability_detection", "smart_contract_audit"]),  # +Trail of Bits
         ("@network", "Network Engineer", AgentLayer.SYSTEMOWA, AuthLevel.TYMECZASOWY, ["network", "load_balancer", "proxy"]),
         ("@db_admin", "Database Administrator", AgentLayer.SYSTEMOWA, AuthLevel.REWIZYJNY, ["database", "backup", "migration"]),
         ("@backup", "Backup Manager", AgentLayer.SYSTEMOWA, AuthLevel.TYMECZASOWY, ["backup", "restore", "archive"]),
@@ -99,7 +100,7 @@ class AgentOrchestrator:
         ("@paid_ads", "Paid Ads Manager", AgentLayer.WYKONAWCZA, AuthLevel.TYMECZASOWY, ["meta_ads", "google_ads", "tiktok_ads"]),
         ("@email_marketer", "Email Marketer", AgentLayer.WYKONAWCZA, AuthLevel.TYMECZASOWY, ["email", "sequence", "newsletter"]),
         ("@video_editor", "Video Editor", AgentLayer.WYKONAWCZA, AuthLevel.TYMECZASOWY, ["video", "vsl", "motion"]),
-        ("@web_dev", "Web Developer", AgentLayer.WYKONAWCZA, AuthLevel.TYMECZASOWY, ["frontend", "backend", "api"]),
+        ("@web_dev", "Web Developer", AgentLayer.WYKONAWCZA, AuthLevel.TYMECZASOWY, ["frontend", "backend", "api", "python_pro", "django_pro", "fastapi_pro"]),  # +wshobson Python
         ("@qa", "QA Tester", AgentLayer.WYKONAWCZA, AuthLevel.TYMECZASOWY, ["testing", "qa", "bug_report"]),
         ("@sales", "Sales Representative", AgentLayer.WYKONAWCZA, AuthLevel.TYMECZASOWY, ["sales", "outbound", "crm"]),
         ("@support", "Support Agent", AgentLayer.WYKONAWCZA, AuthLevel.TYMECZASOWY, ["support", "ticket", "faq"]),
@@ -111,7 +112,9 @@ class AgentOrchestrator:
         ("@culture", "Culture Keeper", AgentLayer.EMOCJONALNA, AuthLevel.REWIZYJNY, ["culture", "values", "ethics"]),
         ("@trust", "Trust Builder", AgentLayer.EMOCJONALNA, AuthLevel.TYMECZASOWY, ["trust", "rapport", "relationship"]),
         ("@mood", "Mood Detector", AgentLayer.EMOCJONALNA, AuthLevel.TYMECZASOWY, ["mood", "sentiment", "emotion_detection"]),
-        # Warstwa Strategiczna (10)
+        # Warstwa Strategiczna (13) — +3 z GitHub (FinGPT, TradingGPT)
+        ("@fingpt", "FinGPT Analyst", AgentLayer.STRATEGICZNA, AuthLevel.REWIZYJNY, ["financial_analysis", "risk_modeling", "market_forecasting", "due_diligence", "valuation"]),
+        ("@tradinggpt", "TradingGPT Strategist", AgentLayer.STRATEGICZNA, AuthLevel.TYMECZASOWY, ["backtesting", "technical_analysis", "trading_simulation", "risk_management", "portfolio_optimization"]),
         ("@ceo", "CEO Agent", AgentLayer.STRATEGICZNA, AuthLevel.ROOT, ["strategy", "vision", "leadership", "decisions"]),
         ("@strategist", "Chief Strategist", AgentLayer.STRATEGICZNA, AuthLevel.ROOT, ["strategy", "gtm", "positioning"]),
         ("@market_analyst", "Market Analyst", AgentLayer.STRATEGICZNA, AuthLevel.REWIZYJNY, ["market", "competition", "trends"]),
