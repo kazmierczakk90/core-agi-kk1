@@ -109,3 +109,45 @@ karol_code:
     - aktywa
   decision_style: "agresywny_ale_zasadniczy"
   risk_tolerance: "wysoka_z_mitygacja"
+
+# =============================================================================
+# PLUGIN LAYER — Integracja z serwisami zewnetrznymi
+# Uzupelnij API keys aby wlaczyc dany plugin (enabled: true + creds)
+# =============================================================================
+plugins:
+  notion:
+    enabled: false
+    NOTION_TOKEN: ""
+    NOTION_DATABASE_ID: ""
+    settings:
+      sync_interval_minutes: 60
+
+  slack:
+    enabled: false
+    SLACK_BOT_TOKEN: ""
+    SLACK_CHANNEL: "#kk1-alerts"
+    settings:
+      alert_on_decision: true
+      alert_on_emergency: true
+
+  github:
+    enabled: false
+    GITHUB_TOKEN: ""
+    GITHUB_REPO: ""
+    settings:
+      auto_issue_on_critical: true
+
+  google_drive:
+    enabled: false
+    GOOGLE_SERVICE_ACCOUNT_JSON: ""
+    settings:
+      backup_folder_id: ""
+
+  s3:
+    enabled: false
+    AWS_ACCESS_KEY_ID: ""
+    AWS_SECRET_ACCESS_KEY: ""
+    S3_BUCKET: "kk1-backups"
+    settings:
+      region: "us-east-1"
+      retention_days: 30

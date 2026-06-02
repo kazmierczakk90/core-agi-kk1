@@ -3305,3 +3305,112 @@ async def chat_v2_endpoint(request: ChatRequest) -> ChatResponse:
 # =============================================================================
 # Koniec FAZY 11.7 — Deep Reasoning Backend
 # =============================================================================
+
+
+# =============================================================================
+# FAZA PLUGIN LAYER — Integracja z serwisami zewnetrznymi (Notion, Slack, GitHub, Drive, S3)
+# =============================================================================
+
+from modules.plugin_layer import PluginManager, create_connector, PluginType
+
+# Inicjalizacja PluginManager z config.yaml
+_plugin_manager: Optional[PluginManager] = None
+
+def get_plugin_manager() -> PluginManager:
+    global _plugin_manager
+    if _plugin_manager is None:
+        config = load_config()
+        _plugin_manager = PluginManager(config.get("plugins", {}))
+    return _plugin_manager
+
+
+@app.get("/api/v1/plugins", tags=["plugins"])
+async def list_plugins() -> Dict[str, Any]:
+    """Lista dostepnych pluginow z ich statusem."""
+    pm = get_plugin_manager()
+    return {"plugins": pm.list_plugins(), "total": 5, "enabled": sum(1 for p in pm.list_plugins() if p["enabled"])}
+
+
+@app.get("/api/v1/plugins/health", tags=["plugins"])
+async def plugins_health() -> Dict[str, Any]:
+    """Health check wszystkich pluginow."""
+    pm = get_plugin_manager()
+    return {"plugins": pm.health_check(), "timestamp": _ts()}
+
+
+@app.post("/api/v1/plugins/{plugin_type}/sync", tags=["plugins"])
+async def sync_plugin(plugin_type: str, request: Dict[str, Any] = None) -> Dict[str, Any]:
+    """Reczna synchronizacja pluginu (decyzja, raport, alert, backup)."""
+    pm = get_plugin_manager()
+    cfg = pm.plugins.get(PluginType(plugin_type))
+    if not cfg or not cfg.enabled:
+        raise HTTPException(status_code=400, detail=f"Plugin {plugin_type} nie jest wlaczony")
+
+    connector = create_connector(cfg)
+    if connector is None:
+        raise HTTPException(status_code=500, detail=f"Nie mozna utworzyc connector dla {plugin_type}")
+
+    action = (request or {}).get("action", "sync")
+    result = {"status": "simulated", "action": action, "plugin": plugin_type}
+
+    # Symulacja akcji (do zaimplementowania po uzupelnieniu API keys)
+    if plugin_type == "notion" and hasattr(connector, "sync_decision"):
+        connector.sync_decision(request or {})
+        result["message"] = "Decyzja zsynchronizowana z Notion (symulacja)"
+    elif plugin_type == "slack" and hasattr(connector, "send_alert"):
+        connector.send_alert((request or {}).get("message", "Test alert"), (request or {}).get("priority", "info"))
+        result["message"] = "Alert wyslany do Slack (symulacja)"
+    elif plugin_type == "github" and hasattr(connector, "create_issue"):
+        connector.create_issue((request or {}).get("title", "KK1 Issue"), (request or {}).get("body", ""))
+        result["message"] = "Issue utworzone w GitHub (symulacja)"
+    elif plugin_type == "google_drive" and hasattr(connector, "export_report"):
+        connector.export_report((request or {}).get("filename", "report.txt"), (request or {}).get("content", ""))
+        result["message"] = "Raport wyexportowany do Google Drive (symulacja)"
+    elif plugin_type == "s3" and hasattr(connector, "upload_backup"):
+        connector.upload_backup((request or {}).get("path", "/tmp/backup.zip"))
+        result["message"] = "Backup wgrany na S3 (symulacja)"
+
+    return result
+
+
+@app.get("/api/v1/plugins/config-template", tags=["plugins"])
+async def plugin_config_template() -> Dict[str, Any]:
+    """Zwraca template konfiguracji dla wszystkich pluginow."""
+    return {
+        "plugins": {
+            "notion": {
+                "enabled": False,
+                "NOTION_TOKEN": "secret_xxx",
+                "NOTION_DATABASE_ID": "db_xxx",
+                "settings": {"sync_interval_minutes": 60}
+            },
+            "slack": {
+                "enabled": False,
+                "SLACK_BOT_TOKEN": "xoxb-xxx",
+                "SLACK_CHANNEL": "#kk1-alerts",
+                "settings": {"alert_on_decision": True, "alert_on_emergency": True}
+            },
+            "github": {
+                "enabled": False,
+                "GITHUB_TOKEN": "ghp_xxx",
+                "GITHUB_REPO": "username/repo",
+                "settings": {"auto_issue_on_critical": True}
+            },
+            "google_drive": {
+                "enabled": False,
+                "GOOGLE_SERVICE_ACCOUNT_JSON": "/path/to/service-account.json",
+                "settings": {"backup_folder_id": ""}
+            },
+            "s3": {
+                "enabled": False,
+                "AWS_ACCESS_KEY_ID": "AKIAXXX",
+                "AWS_SECRET_ACCESS_KEY": "xxx",
+                "S3_BUCKET": "kk1-backups",
+                "settings": {"region": "us-east-1", "retention_days": 30}
+            }
+        }
+    }
+
+# =============================================================================
+# Koniec Plugin Layer
+# =============================================================================
