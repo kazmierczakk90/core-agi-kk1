@@ -50,6 +50,7 @@ from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Union
 from enum import Enum
+from dataclasses import asdict
 
 # ---------------------------------------------------------------------------
 # Konfiguracja logowania
@@ -3413,4 +3414,114 @@ async def plugin_config_template() -> Dict[str, Any]:
 
 # =============================================================================
 # Koniec Plugin Layer
+# =============================================================================
+
+
+# =============================================================================
+# FAZA MULTI-TENANT: Tenant Manager + Knowledge Exchange + Task Pipeline
+# =============================================================================
+
+from modules.tenant_manager import tenant_manager, TenantManager, DNAProfile, CulturalConfig
+from modules.knowledge_exchange import knowledge_exchange, KnowledgeExchange
+from modules.task_pipeline import pipeline_manager, PipelineManager, TaskStatus, PipelineStatus
+
+# --- TENANT MANAGER ENDPOINTS ---
+
+@app.get("/api/v1/tenants", tags=["multi-tenant"])
+async def list_tenants() -> Dict[str, Any]:
+    tenants = tenant_manager.list_tenants()
+    return {"tenants": [asdict(t) for t in tenants], "total": len(tenants)}
+
+@app.get("/api/v1/tenants/{tenant_id}", tags=["multi-tenant"])
+async def get_tenant(tenant_id: str) -> Dict[str, Any]:
+    tenant = tenant_manager.get_tenant(tenant_id)
+    if not tenant:
+        raise HTTPException(status_code=404, detail="Tenant not found")
+    return asdict(tenant)
+
+@app.post("/api/v1/tenants", tags=["multi-tenant"])
+async def create_tenant(request: Dict[str, Any]) -> Dict[str, Any]:
+    dna = DNAProfile(**request.get("dna_profile", {}))
+    cult = CulturalConfig(**request.get("cultural_config", {}))
+    tenant = tenant_manager.create_tenant(
+        name=request.get("name", "New Tenant"),
+        description=request.get("description", ""),
+        dna_profile=dna,
+        cultural_config=cult,
+        manifest=request.get("manifest", ""),
+    )
+    return asdict(tenant)
+
+@app.delete("/api/v1/tenants/{tenant_id}", tags=["multi-tenant"])
+async def delete_tenant(tenant_id: str) -> Dict[str, Any]:
+    if tenant_manager.delete_tenant(tenant_id):
+        return {"status": "deleted", "tenant_id": tenant_id}
+    raise HTTPException(status_code=400, detail="Cannot delete default tenant or tenant not found")
+
+# --- KNOWLEDGE EXCHANGE ENDPOINTS ---
+
+@app.get("/api/v1/knowledge", tags=["multi-tenant"])
+async def list_insights(category: str = None, region: str = None, limit: int = 50) -> Dict[str, Any]:
+    insights = knowledge_exchange.list_insights(category, region, limit)
+    return {"insights": [asdict(i) for i in insights], "total": len(insights)}
+
+@app.post("/api/v1/knowledge", tags=["multi-tenant"])
+async def share_insight(request: Dict[str, Any]) -> Dict[str, Any]:
+    insight = knowledge_exchange.share_insight(
+        tenant_id=request.get("tenant_id", "default"),
+        region=request.get("region", "EU"),
+        language=request.get("language", "pl"),
+        title=request.get("title", ""),
+        content=request.get("content", ""),
+        category=request.get("category", "strategic"),
+        tags=request.get("tags", []),
+    )
+    return asdict(insight)
+
+@app.post("/api/v1/knowledge/{insight_id}/upvote", tags=["multi-tenant"])
+async def upvote_insight(insight_id: str) -> Dict[str, Any]:
+    if knowledge_exchange.upvote(insight_id):
+        return {"status": "upvoted", "insight_id": insight_id}
+    raise HTTPException(status_code=404, detail="Insight not found")
+
+@app.get("/api/v1/knowledge/cross-cultural", tags=["multi-tenant"])
+async def cross_cultural_insights(topic: str) -> Dict[str, Any]:
+    results = knowledge_exchange.get_cross_cultural_insights(topic)
+    return {"topic": topic, "perspectives": results}
+
+# --- TASK PIPELINE ENDPOINTS ---
+
+@app.get("/api/v1/pipelines", tags=["multi-tenant"])
+async def list_pipelines(tenant_id: str = None) -> Dict[str, Any]:
+    pipelines = pipeline_manager.list_pipelines(tenant_id)
+    return {"pipelines": [asdict(p) for p in pipelines], "total": len(pipelines)}
+
+@app.post("/api/v1/pipelines", tags=["multi-tenant"])
+async def create_pipeline(request: Dict[str, Any]) -> Dict[str, Any]:
+    pipeline = pipeline_manager.create_pipeline(
+        tenant_id=request.get("tenant_id", "default"),
+        title=request.get("title", "New Pipeline"),
+        description=request.get("description", ""),
+        subtask_defs=request.get("subtasks", []),
+    )
+    return asdict(pipeline)
+
+@app.post("/api/v1/pipelines/auto-decompose", tags=["multi-tenant"])
+async def auto_decompose(request: Dict[str, Any]) -> Dict[str, Any]:
+    pipeline = pipeline_manager.auto_decompose(
+        tenant_id=request.get("tenant_id", "default"),
+        task_description=request.get("task", ""),
+    )
+    return asdict(pipeline)
+
+@app.patch("/api/v1/pipelines/{pipeline_id}/subtasks/{subtask_id}", tags=["multi-tenant"])
+async def update_subtask(pipeline_id: str, subtask_id: str, request: Dict[str, Any]) -> Dict[str, Any]:
+    status = request.get("status")
+    progress = request.get("progress")
+    if pipeline_manager.update_subtask(pipeline_id, subtask_id, status, progress):
+        return {"status": "updated", "pipeline_id": pipeline_id, "subtask_id": subtask_id}
+    raise HTTPException(status_code=404, detail="Pipeline or subtask not found")
+
+# =============================================================================
+# Koniec Multi-Tenant
 # =============================================================================

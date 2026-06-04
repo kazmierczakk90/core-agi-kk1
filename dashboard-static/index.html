@@ -591,6 +591,9 @@ body {
     <li><a href="#/health" class="nav-link" data-route="/health"><span class="nav-icon">&#128154;</span> Health</a></li>
     <li><a href="#/beliefs" class="nav-link" data-route="/beliefs"><span class="nav-icon">&#128161;</span> Beliefs</a></li>
     <li><a href="#/graph" class="nav-link" data-route="/graph"><span class="nav-icon">&#127760;</span> Graph</a></li>
+    <li><a href="#/tenants" class="nav-link" data-route="/tenants"><span class="nav-icon">&#127758;</span> Tenants</a></li>
+    <li><a href="#/knowledge" class="nav-link" data-route="/knowledge"><span class="nav-icon">&#128218;</span> Knowledge</a></li>
+    <li><a href="#/pipelines" class="nav-link" data-route="/pipelines"><span class="nav-icon">&#128208;</span> Pipelines</a></li>
   </ul>
   <button class="sidebar-toggle" id="sidebarToggle" title="Zwiń/rozwiń">&#9664;</button>
   <div class="sidebar-footer">KK1 Core v2.0 &copy; 2026</div>
@@ -799,6 +802,96 @@ body {
           <span>Zależności: <strong id="gd-deps">-</strong></span>
         </div>
       </div>
+    </section>
+
+    <!-- PANEL 7: Tenant Manager -->
+    <section class="panel" id="panel-tenants">
+      <h2 class="section-title">&#127758; Tenant Manager</h2>
+      <div class="tenants-toolbar" style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;">
+        <button onclick="showTenantForm()" style="padding:8px 16px;border-radius:8px;background:var(--accent);color:#fff;border:none;cursor:pointer;font-weight:600;font-size:13px;font-family:inherit;">+ Nowy Tenant</button>
+        <button onclick="renderTenants()" style="padding:8px 16px;border-radius:8px;background:var(--card-hover);color:var(--text);border:1px solid var(--border);cursor:pointer;font-size:13px;font-family:inherit;">&#128260; Odśwież</button>
+      </div>
+      <div id="tenants-form" style="display:none;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:20px;">
+        <h3 style="margin:0 0 16px;font-size:15px;color:var(--text);">Nowy Tenant</h3>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <input type="text" id="tenant-name" placeholder="Nazwa tenantu" style="padding:8px 12px;border-radius:6px;background:var(--bg);border:1px solid var(--border);color:var(--text);font-family:inherit;">
+          <input type="text" id="tenant-desc" placeholder="Opis" style="padding:8px 12px;border-radius:6px;background:var(--bg);border:1px solid var(--border);color:var(--text);font-family:inherit;">
+          <select id="tenant-lang" style="padding:8px 12px;border-radius:6px;background:var(--bg);border:1px solid var(--border);color:var(--text);font-family:inherit;">
+            <option value="pl">Polski</option><option value="en">English</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="jp">日本語</option><option value="es">Español</option><option value="zh">中文</option>
+          </select>
+          <select id="tenant-region" style="padding:8px 12px;border-radius:6px;background:var(--bg);border:1px solid var(--border);color:var(--text);font-family:inherit;">
+            <option value="EU">Europa</option><option value="NA">North America</option><option value="APAC">Asia Pacific</option><option value="LATAM">Latin America</option>
+          </select>
+        </div>
+        <div style="margin-top:12px;display:flex;gap:8px;">
+          <button onclick="createTenant()" style="padding:8px 16px;border-radius:6px;background:var(--accent);color:#fff;border:none;cursor:pointer;font-family:inherit;">Utwórz</button>
+          <button onclick="document.getElementById('tenants-form').style.display='none'" style="padding:8px 16px;border-radius:6px;background:var(--card-hover);color:var(--text-dim);border:1px solid var(--border);cursor:pointer;font-family:inherit;">Anuluj</button>
+        </div>
+      </div>
+      <div class="tenants-list" id="tenants-list"></div>
+    </section>
+
+    <!-- PANEL 8: Knowledge Exchange -->
+    <section class="panel" id="panel-knowledge">
+      <h2 class="section-title">&#128218; Community Knowledge Exchange</h2>
+      <div class="knowledge-toolbar" style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;align-items:center;">
+        <button onclick="showInsightForm()" style="padding:8px 16px;border-radius:8px;background:var(--accent);color:#fff;border:none;cursor:pointer;font-weight:600;font-size:13px;font-family:inherit;">+ Udostępnij Insight</button>
+        <input type="text" id="knowledge-search" placeholder="Szukaj..." onkeyup="searchInsights()" style="padding:8px 12px;border-radius:8px;background:var(--bg);border:1px solid var(--border);color:var(--text);font-family:inherit;min-width:200px;">
+        <select id="knowledge-filter" onchange="renderInsights()" style="padding:8px 12px;border-radius:8px;background:var(--bg);border:1px solid var(--border);color:var(--text);font-family:inherit;">
+          <option value="">Wszystkie kategorie</option><option value="strategic">Strategiczne</option><option value="operational">Operacyjne</option><option value="technical">Techniczne</option><option value="cultural">Kulturowe</option>
+        </select>
+        <button onclick="showCrossCultural()" style="padding:8px 16px;border-radius:8px;background:var(--w4);color:#fff;border:none;cursor:pointer;font-size:13px;font-family:inherit;">&#127758; Cross-Cultural</button>
+      </div>
+      <div id="insight-form" style="display:none;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:20px;">
+        <h3 style="margin:0 0 16px;font-size:15px;">Nowy Insight</h3>
+        <input type="text" id="insight-title" placeholder="Tytuł" style="width:100%;padding:8px 12px;margin-bottom:8px;border-radius:6px;background:var(--bg);border:1px solid var(--border);color:var(--text);font-family:inherit;box-sizing:border-box;">
+        <textarea id="insight-content" placeholder="Treść insightu..." rows="3" style="width:100%;padding:8px 12px;margin-bottom:8px;border-radius:6px;background:var(--bg);border:1px solid var(--border);color:var(--text);font-family:inherit;box-sizing:border-box;"></textarea>
+        <div style="display:flex;gap:8px;">
+          <select id="insight-category" style="padding:8px 12px;border-radius:6px;background:var(--bg);border:1px solid var(--border);color:var(--text);font-family:inherit;">
+            <option value="strategic">Strategiczne</option><option value="operational">Operacyjne</option><option value="technical">Techniczne</option><option value="cultural">Kulturowe</option>
+          </select>
+          <input type="text" id="insight-tags" placeholder="Tagi (oddzielone przecinkami)" style="flex:1;padding:8px 12px;border-radius:6px;background:var(--bg);border:1px solid var(--border);color:var(--text);font-family:inherit;">
+          <button onclick="createInsight()" style="padding:8px 16px;border-radius:6px;background:var(--accent);color:#fff;border:none;cursor:pointer;font-family:inherit;">Udostępnij</button>
+          <button onclick="document.getElementById('insight-form').style.display='none'" style="padding:8px 16px;border-radius:6px;background:var(--card-hover);color:var(--text-dim);border:1px solid var(--border);cursor:pointer;font-family:inherit;">Anuluj</button>
+        </div>
+      </div>
+      <div id="cross-cultural-panel" style="display:none;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:20px;">
+        <h3 style="margin:0 0 12px;font-size:15px;">&#127758; Cross-Cultural Insights</h3>
+        <div style="display:flex;gap:8px;margin-bottom:12px;">
+          <input type="text" id="cc-topic" placeholder="Temat (np. 'decision making')" style="flex:1;padding:8px 12px;border-radius:6px;background:var(--bg);border:1px solid var(--border);color:var(--text);font-family:inherit;">
+          <button onclick="searchCrossCultural()" style="padding:8px 16px;border-radius:6px;background:var(--accent);color:#fff;border:none;cursor:pointer;font-family:inherit;">Szukaj</button>
+        </div>
+        <div id="cc-results"></div>
+      </div>
+      <div class="insights-list" id="insights-list"></div>
+    </section>
+
+    <!-- PANEL 9: Task Pipeline -->
+    <section class="panel" id="panel-pipelines">
+      <h2 class="section-title">&#128208; Task Pipeline</h2>
+      <div class="pipeline-toolbar" style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;">
+        <button onclick="showPipelineForm()" style="padding:8px 16px;border-radius:8px;background:var(--accent);color:#fff;border:none;cursor:pointer;font-weight:600;font-size:13px;font-family:inherit;">+ Nowy Pipeline</button>
+        <button onclick="showAutoDecompose()" style="padding:8px 16px;border-radius:8px;background:var(--w4);color:#fff;border:none;cursor:pointer;font-size:13px;font-family:inherit;">&#9889; Auto-Decompose</button>
+        <button onclick="renderPipelines()" style="padding:8px 16px;border-radius:8px;background:var(--card-hover);color:var(--text);border:1px solid var(--border);cursor:pointer;font-size:13px;font-family:inherit;">&#128260; Odśwież</button>
+      </div>
+      <div id="pipeline-form" style="display:none;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:20px;">
+        <h3 style="margin:0 0 16px;font-size:15px;">Nowy Pipeline</h3>
+        <input type="text" id="pipeline-title" placeholder="Tytuł zadania" style="width:100%;padding:8px 12px;margin-bottom:8px;border-radius:6px;background:var(--bg);border:1px solid var(--border);color:var(--text);font-family:inherit;box-sizing:border-box;">
+        <textarea id="pipeline-desc" placeholder="Opis..." rows="2" style="width:100%;padding:8px 12px;margin-bottom:8px;border-radius:6px;background:var(--bg);border:1px solid var(--border);color:var(--text);font-family:inherit;box-sizing:border-box;"></textarea>
+        <div style="display:flex;gap:8px;">
+          <button onclick="createPipeline()" style="padding:8px 16px;border-radius:6px;background:var(--accent);color:#fff;border:none;cursor:pointer;font-family:inherit;">Utwórz</button>
+          <button onclick="document.getElementById('pipeline-form').style.display='none'" style="padding:8px 16px;border-radius:6px;background:var(--card-hover);color:var(--text-dim);border:1px solid var(--border);cursor:pointer;font-family:inherit;">Anuluj</button>
+        </div>
+      </div>
+      <div id="auto-decompose-panel" style="display:none;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:20px;">
+        <h3 style="margin:0 0 12px;font-size:15px;">&#9889; Auto-Decompose</h3>
+        <div style="display:flex;gap:8px;margin-bottom:12px;">
+          <input type="text" id="decompose-task" placeholder="Opisz złożone zadanie (np. 'Stwórz projekt SaaS B2B')" style="flex:1;padding:8px 12px;border-radius:6px;background:var(--bg);border:1px solid var(--border);color:var(--text);font-family:inherit;">
+          <button onclick="runAutoDecompose()" style="padding:8px 16px;border-radius:6px;background:var(--accent);color:#fff;border:none;cursor:pointer;font-family:inherit;">Dekompozycja</button>
+        </div>
+        <div id="decompose-results"></div>
+      </div>
+      <div class="pipelines-list" id="pipelines-list"></div>
     </section>
 
   </main>
@@ -1503,7 +1596,10 @@ const ROUTES = {
   '/decisions': 'panel-decisions',
   '/health': 'panel-health',
   '/beliefs': 'panel-beliefs',
-  '/graph': 'panel-graph'
+  '/graph': 'panel-graph',
+  '/tenants': 'panel-tenants',
+  '/knowledge': 'panel-knowledge',
+  '/pipelines': 'panel-pipelines'
 };
 
 function navigate() {
@@ -1533,6 +1629,9 @@ function navigate() {
   if(route === 'panel-health') renderHealth();
   if(route === 'panel-beliefs') renderBeliefs();
   if(route === 'panel-graph') { renderGraph(); setTimeout(drawGraphArrows, 100); }
+  if(route === 'panel-tenants') renderTenants();
+  if(route === 'panel-knowledge') renderInsights();
+  if(route === 'panel-pipelines') renderPipelines();
 }
 
 // ================================================
@@ -1640,6 +1739,204 @@ setInterval(() => {
     addDecision(newDec);
   }
 }, 10000);
+
+// ============================================================
+// MULTI-TENANT: Tenant Manager + Knowledge Exchange + Task Pipeline
+// ============================================================
+
+// --- MOCK DATA ---
+const MOCK_TENANTS = [
+  {id:"t_default",name:"Karol Core",description:"Default operator — Karol (PL)",status:"active",language:"pl",region:"EU",operator_count:1,created_at:"2026-01-15T10:00:00Z",dna:{leverage:0.30,monopoly:0.20,compound:0.20,ecosystem:0.15,data:0.10,assets:0.05}},
+  {id:"t_a1b2c3d4",name:"Nippon Dynamics",description:"Operator japoński — konsulting technologiczny",status:"active",language:"jp",region:"APAC",operator_count:3,created_at:"2026-02-20T08:30:00Z",dna:{leverage:0.20,monopoly:0.25,compound:0.25,ecosystem:0.20,data:0.05,assets:0.05}},
+  {id:"t_e5f6g7h8",name:"Berlin Ventures",description:"Niemiecki fundusz VC",status:"active",language:"de",region:"EU",operator_count:2,created_at:"2026-03-10T14:00:00Z",dna:{leverage:0.25,monopoly:0.20,compound:0.20,ecosystem:0.15,data:0.15,assets:0.05}},
+];
+
+const MOCK_INSIGHTS = [
+  {id:"ki_abc123",title:"Leverage w projektach B2B SaaS",content:"W projektach B2B SaaS leverage osiaga 0.35+ gdy produkt ma wbudowany viral loop (np. invite, share, collaborate). Kluczowe: mnoznik network effect.",category:"strategic",tags:["saas","b2b","leverage","viral"],region:"EU",language:"pl",upvotes:12,views:89,created_at:"2026-05-20T10:00:00Z"},
+  {id:"ki_def456",title:"Risk management w high-uncertainty markets",content:"W rynkach wysokiej niepewnosci (UAI > 70) lepiej dziala phased approach: 30% research, 40% MVP, 30% scale.",category:"operational",tags:["risk","uncertainty","phased","mvp"],region:"NA",language:"en",upvotes:8,views:56,created_at:"2026-05-22T14:30:00Z"},
+  {id:"ki_ghi789",title:"Group decision making w Japonii",content:"W kulturach high-context (np. JP) decyzje grupowe wymagaja 'nemawashi' — nieformalnych konsultacji przed oficjalnym spotkaniem.",category:"cultural",tags:["japan","group","decision","high-context"],region:"APAC",language:"en",upvotes:15,views:120,created_at:"2026-05-25T09:15:00Z"},
+  {id:"ki_jkl012",title:"Compound effect w marketingu cyfrowym",content:"Compound effect w marketingu: kazdy kanal (SEO, content, email) buduje na poprzednim. Po 6 miesiacch suma > czesci.",category:"strategic",tags:["marketing","compound","seo","content"],region:"EU",language:"pl",upvotes:6,views:43,created_at:"2026-05-28T11:00:00Z"},
+];
+
+const MOCK_PIPELINES = [
+  {id:"pl_abc123",tenant_id:"t_default",title:"Wdrozenie nowego modulu KK1",description:"Pelny cykl od analizy po deploy",status:"active",overall_progress:65,created_at:"2026-05-01T08:00:00Z",updated_at:"2026-05-28T16:00:00Z",subtasks:[
+    {id:"st_01",title:"Analiza i research",status:"completed",assigned_agent:"@researcher",priority:"p0",progress_percent:100},
+    {id:"st_02",title:"Strategia",status:"completed",assigned_agent:"@strategist",priority:"p0",progress_percent:100},
+    {id:"st_03",title:"Design",status:"completed",assigned_agent:"@designer",priority:"p1",progress_percent:100},
+    {id:"st_04",title:"Implementacja",status:"in_progress",assigned_agent:"@web_dev",priority:"p1",progress_percent:60},
+    {id:"st_05",title:"Testy",status:"pending",assigned_agent:"@qa",priority:"p1",progress_percent:0},
+    {id:"st_06",title:"Deploy",status:"pending",assigned_agent:"@devops",priority:"p0",progress_percent:0},
+  ]},
+  {id:"pl_def456",tenant_id:"t_a1b2c3d4",title:"Analiza rynku APAC",description:"Badanie rynku technologicznego w Azji",status:"active",overall_progress:30,created_at:"2026-05-15T10:00:00Z",updated_at:"2026-05-27T12:00:00Z",subtasks:[
+    {id:"st_11",title:"Zbieranie danych",status:"completed",assigned_agent:"@data_scientist",priority:"p0",progress_percent:100},
+    {id:"st_12",title:"Eksploracja",status:"in_progress",assigned_agent:"@analyst",priority:"p0",progress_percent:40},
+    {id:"st_13",title:"Modelowanie",status:"pending",assigned_agent:"@data_scientist",priority:"p1",progress_percent:0},
+    {id:"st_14",title:"Raport",status:"pending",assigned_agent:"@analyst",priority:"p1",progress_percent:0},
+  ]},
+];
+
+// --- TENANT MANAGER ---
+function renderTenants() {
+  const list = document.getElementById('tenants-list');
+  if (!list) return;
+  list.innerHTML = MOCK_TENANTS.map(t => {
+    const statusColors = {active:'var(--success)',suspended:'var(--warning)',archived:'var(--text-muted)'};
+    const langFlags = {pl:'&#127477;&#127473;',en:'&#127468;&#127463;',de:'&#127465;&#127466;',fr:'&#127467;&#127479;',jp:'&#127471;&#127477;',es:'&#127466;&#127480;',zh:'&#127464;&#127475;'};
+    return `<div style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px 20px;margin-bottom:10px;transition:var(--transition);">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;">
+        <span style="font-size:24px;">${langFlags[t.language]||'&#127758;'}</span>
+        <div style="flex:1;">
+          <div style="font-weight:700;font-size:14px;color:var(--text);">${t.name}</div>
+          <div style="font-size:12px;color:var(--text-muted);">${t.description}</div>
+        </div>
+        <span style="font-size:11px;padding:4px 10px;border-radius:20px;background:${statusColors[t.status]}22;color:${statusColors[t.status]};border:1px solid ${statusColors[t.status]}44;">${t.status.toUpperCase()}</span>
+      </div>
+      <div style="display:flex;gap:16px;font-size:11px;color:var(--text-dim);flex-wrap:wrap;">
+        <span>Region: <strong>${t.region}</strong></span>
+        <span>Operatorow: <strong>${t.operator_count}</strong></span>
+        <span>Leverage: <strong>${Math.round(t.dna.leverage*100)}%</strong></span>
+        <span>Monopol: <strong>${Math.round(t.dna.monopoly*100)}%</strong></span>
+        <span>Compound: <strong>${Math.round(t.dna.compound*100)}%</strong></span>
+      </div>
+    </div>`;
+  }).join('');
+}
+function showTenantForm() { document.getElementById('tenants-form').style.display='block'; }
+function createTenant() {
+  const name = document.getElementById('tenant-name').value;
+  if (!name) return;
+  const tenant = {id:`t_${Math.random().toString(36).substring(2,10)}`,name,description:document.getElementById('tenant-desc').value,status:'active',language:document.getElementById('tenant-lang').value,region:document.getElementById('tenant-region').value,operator_count:1,created_at:new Date().toISOString(),dna:{leverage:0.25,monopoly:0.20,compound:0.20,ecosystem:0.15,data:0.10,assets:0.10}};
+  MOCK_TENANTS.push(tenant);
+  document.getElementById('tenants-form').style.display='none';
+  renderTenants();
+}
+
+// --- KNOWLEDGE EXCHANGE ---
+function renderInsights() {
+  const list = document.getElementById('insights-list');
+  if (!list) return;
+  const cat = document.getElementById('knowledge-filter')?.value;
+  let insights = [...MOCK_INSIGHTS];
+  if (cat) insights = insights.filter(i => i.category === cat);
+  list.innerHTML = insights.map(i => {
+    const catColors = {strategic:'var(--w4)',operational:'var(--w2)',technical:'var(--w0)',cultural:'var(--w5)'};
+    return `<div style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px 20px;margin-bottom:10px;">
+      <div style="display:flex;align-items:flex-start;gap:12px;">
+        <div style="flex:1;min-width:0;">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+            <span style="font-size:11px;padding:3px 8px;border-radius:12px;background:${catColors[i.category]}22;color:${catColors[i.category]};font-weight:600;">${i.category.toUpperCase()}</span>
+            <span style="font-size:11px;color:var(--text-muted);">&#127758; ${i.region}</span>
+          </div>
+          <div style="font-weight:700;font-size:14px;color:var(--text);margin-bottom:6px;">${i.title}</div>
+          <div style="font-size:12px;color:var(--text-dim);line-height:1.5;">${i.content}</div>
+          <div style="display:flex;gap:12px;margin-top:10px;font-size:11px;color:var(--text-muted);">
+            <span onclick="upvoteInsight('${i.id}')" style="cursor:pointer;color:var(--accent);">&#9650; ${i.upvotes}</span>
+            <span>&#128065; ${i.views}</span>
+            <span>${i.tags.map(t=>`#${t}`).join(' ')}</span>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+function showInsightForm() { document.getElementById('insight-form').style.display='block'; }
+function createInsight() {
+  const title = document.getElementById('insight-title').value;
+  const content = document.getElementById('insight-content').value;
+  if (!title || !content) return;
+  const insight = {id:`ki_${Math.random().toString(36).substring(2,10)}`,title,content,category:document.getElementById('insight-category').value,tags:document.getElementById('insight-tags').value.split(',').map(t=>t.trim()).filter(Boolean),region:'EU',language:'pl',upvotes:0,views:0,created_at:new Date().toISOString()};
+  MOCK_INSIGHTS.unshift(insight);
+  document.getElementById('insight-form').style.display='none';
+  renderInsights();
+}
+function upvoteInsight(id) { const i = MOCK_INSIGHTS.find(x=>x.id===id); if(i){i.upvotes++;renderInsights();} }
+function searchInsights() { const q=document.getElementById('knowledge-search').value.toLowerCase(); const list=document.getElementById('insights-list'); if(!q){renderInsights();return;} const filtered=MOCK_INSIGHTS.filter(i=>i.title.toLowerCase().includes(q)||i.content.toLowerCase().includes(q)); list.innerHTML=filtered.map(i=>`<div style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px 20px;margin-bottom:10px;"><div style="font-weight:700;font-size:14px;">${i.title}</div><div style="font-size:12px;color:var(--text-dim);">${i.content.substring(0,200)}...</div></div>`).join(''); }
+function showCrossCultural() { const p=document.getElementById('cross-cultural-panel'); p.style.display=p.style.display==='block'?'none':'block'; }
+function searchCrossCultural() {
+  const topic = document.getElementById('cc-topic').value;
+  if (!topic) return;
+  const results = document.getElementById('cc-results');
+  const regions = ['EU','NA','APAC'];
+  results.innerHTML = regions.map(r => {
+    const insights = MOCK_INSIGHTS.filter(i => i.region === r && (i.title.toLowerCase().includes(topic.toLowerCase()) || i.content.toLowerCase().includes(topic.toLowerCase())));
+    return `<div style="margin-bottom:12px;padding:10px;background:rgba(99,102,241,0.05);border-radius:8px;"><strong style="color:var(--accent);">&#127758; ${r}</strong>${insights.length ? insights.map(i=>`<div style="margin-top:6px;font-size:12px;color:var(--text-dim);">• ${i.title} <span style="color:var(--accent);">&#9650; ${i.upvotes}</span></div>`).join('') : '<div style="margin-top:6px;font-size:12px;color:var(--text-muted);">Brak insightow na ten temat</div>'}</div>`;
+  }).join('');
+}
+
+// --- TASK PIPELINE ---
+function renderPipelines() {
+  const list = document.getElementById('pipelines-list');
+  if (!list) return;
+  list.innerHTML = MOCK_PIPELINES.map(p => {
+    const statusColors = {active:'var(--success)',paused:'var(--warning)',completed:'var(--info)',failed:'var(--danger)'};
+    const subtasksHtml = p.subtasks.map(st => {
+      const stColors = {completed:'var(--success)',in_progress:'var(--accent)',pending:'var(--text-muted)',blocked:'var(--danger)',failed:'var(--danger)'};
+      return `<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);font-size:12px;">
+        <span style="color:${stColors[st.status]};">${st.status==='completed'?'&#10003;':st.status==='in_progress'?'&#9654;':'&#9675;'}</span>
+        <span style="flex:1;color:var(--text);">${st.title}</span>
+        <span style="color:var(--text-muted);font-size:11px;">${st.assigned_agent}</span>
+        <span style="color:${stColors[st.status]};font-weight:600;font-size:11px;">${st.progress_percent}%</span>
+      </div>`;
+    }).join('');
+    return `<div style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px 20px;margin-bottom:12px;">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
+        <div style="flex:1;">
+          <div style="font-weight:700;font-size:14px;color:var(--text);">${p.title}</div>
+          <div style="font-size:12px;color:var(--text-muted);">${p.description}</div>
+        </div>
+        <span style="font-size:11px;padding:4px 10px;border-radius:20px;background:${statusColors[p.status]}22;color:${statusColors[p.status]};border:1px solid ${statusColors[p.status]}44;">${p.status.toUpperCase()}</span>
+      </div>
+      <div style="margin-bottom:10px;">
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-muted);margin-bottom:4px;">
+          <span>Postep</span><span>${p.overall_progress}%</span>
+        </div>
+        <div style="height:6px;background:var(--bg);border-radius:3px;overflow:hidden;">
+          <div style="height:100%;width:${p.overall_progress}%;background:linear-gradient(90deg,var(--accent),var(--w4));border-radius:3px;transition:width 0.3s ease;"></div>
+        </div>
+      </div>
+      <div style="background:rgba(255,255,255,0.02);border-radius:8px;padding:8px 12px;">${subtasksHtml}</div>
+    </div>`;
+  }).join('');
+}
+function showPipelineForm() { document.getElementById('pipeline-form').style.display='block'; }
+function showAutoDecompose() { document.getElementById('auto-decompose-panel').style.display='block'; }
+function createPipeline() {
+  const title = document.getElementById('pipeline-title').value;
+  if (!title) return;
+  const pipeline = {id:`pl_${Math.random().toString(36).substring(2,10)}`,tenant_id:'t_default',title,description:document.getElementById('pipeline-desc').value,status:'active',overall_progress:0,created_at:new Date().toISOString(),updated_at:new Date().toISOString(),subtasks:[]};
+  MOCK_PIPELINES.unshift(pipeline);
+  document.getElementById('pipeline-form').style.display='none';
+  renderPipelines();
+}
+function runAutoDecompose() {
+  const task = document.getElementById('decompose-task').value;
+  if (!task) return;
+  const results = document.getElementById('decompose-results');
+  const isProject = /projekt|project|saas|b2b/i.test(task);
+  const subtasks = isProject ? [
+    {title:'Analiza i research',agent:'@researcher',priority:'p0'},
+    {title:'Strategia',agent:'@strategist',priority:'p0'},
+    {title:'Design',agent:'@designer',priority:'p1'},
+    {title:'Implementacja',agent:'@web_dev',priority:'p1'},
+    {title:'Testy',agent:'@qa',priority:'p1'},
+    {title:'Deploy',agent:'@devops',priority:'p0'},
+  ] : [
+    {title:'Zbieranie danych',agent:'@data_scientist',priority:'p0'},
+    {title:'Eksploracja',agent:'@analyst',priority:'p0'},
+    {title:'Modelowanie',agent:'@data_scientist',priority:'p1'},
+    {title:'Raport',agent:'@analyst',priority:'p1'},
+  ];
+  results.innerHTML = `<div style="padding:12px;background:rgba(16,185,129,0.05);border-radius:8px;border:1px solid rgba(16,185,129,0.2);"><strong style="color:var(--success);">&#9889; Wygenerowano ${subtasks.length} subtaskow:</strong>${subtasks.map((st,i)=>`<div style="margin-top:6px;padding:6px 10px;background:var(--card);border-radius:6px;font-size:12px;"><span style="color:var(--text-muted);">${i+1}.</span> <strong>${st.title}</strong> <span style="color:var(--text-muted);">&rarr; ${st.agent} [${st.priority}]</span></div>`).join('')}<button onclick="saveDecomposedPipeline()" style="margin-top:10px;padding:8px 16px;border-radius:6px;background:var(--accent);color:#fff;border:none;cursor:pointer;font-family:inherit;">Zapisz jako Pipeline</button></div>`;
+}
+function saveDecomposedPipeline() {
+  const task = document.getElementById('decompose-task').value;
+  const isProject = /projekt|project|saas|b2b/i.test(task);
+  const defs = isProject ? [{title:'Analiza i research',agent:'@researcher',priority:'p0'},{title:'Strategia',agent:'@strategist',priority:'p0'},{title:'Design',agent:'@designer',priority:'p1'},{title:'Implementacja',agent:'@web_dev',priority:'p1'},{title:'Testy',agent:'@qa',priority:'p1'},{title:'Deploy',agent:'@devops',priority:'p0'}] : [{title:'Zbieranie danych',agent:'@data_scientist',priority:'p0'},{title:'Eksploracja',agent:'@analyst',priority:'p0'},{title:'Modelowanie',agent:'@data_scientist',priority:'p1'},{title:'Raport',agent:'@analyst',priority:'p1'}];
+  const pipeline = {id:`pl_${Math.random().toString(36).substring(2,10)}`,tenant_id:'t_default',title:task.substring(0,100),description:task,status:'active',overall_progress:0,created_at:new Date().toISOString(),updated_at:new Date().toISOString(),subtasks:defs.map((d,i)=>({id:`st_${Math.random().toString(36).substring(2,8)}`,title:d.title,description:'',status:i===0?'in_progress':'pending',assigned_agent:d.agent,priority:d.priority,progress_percent:i===0?10:0}))};
+  MOCK_PIPELINES.unshift(pipeline);
+  document.getElementById('auto-decompose-panel').style.display='none';
+  renderPipelines();
+}
 
 // ================================================
 // INIT
@@ -1777,11 +2074,4 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
   window.addEventListener('hashchange', updateRightPanelVisibility);
-  updateRightPanelVisibility();
-});
-// ========== END COLLAPSIBLE ==========
-
-</script>
-
-</body>
-</html>
+  up
